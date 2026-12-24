@@ -1,0 +1,1460 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Ulak — P2P Görüntülü Görüşme ve Paylaşım</title>
+  <style>
+    :root {
+      --bg: #0c0e17;
+      --surface: #141724;
+      --surface-elevated: #1c2032;
+      --surface-inset: #080a11;
+      --ink: #f4f6fb;
+      --muted: #9aa6be;
+      --line: #282e46;
+      --accent-blue: #5f72ff;
+      --accent-purple: #9b51e0;
+      --accent-pink: #f261b5;
+      --accent-grad: linear-gradient(135deg, #5f72ff 0%, #9b51e0 52%, #f261b5 100%);
+      --accent-glow: rgba(155, 81, 224, 0.22);
+      --danger: #e11d48;
+      --danger-hover: #be123c;
+      --radius-lg: 18px;
+      --radius-md: 13px;
+      --radius-sm: 9px;
+      --font-ui: "Segoe UI", system-ui, -apple-system, Roboto, Helvetica, Arial, sans-serif;
+      --font-code: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      --shadow-card: 0 14px 36px rgba(0, 0, 0, 0.34);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      padding: 0 0 calc(52px + env(safe-area-inset-bottom));
+      font-family: var(--font-ui);
+      font-size: 15px;
+      line-height: 1.5;
+      color: var(--ink);
+      background:
+        radial-gradient(ellipse at 14% 0%, rgba(95, 114, 255, 0.16), transparent 40%),
+        radial-gradient(ellipse at 86% 6%, rgba(242, 97, 181, 0.14), transparent 38%),
+        var(--bg);
+      min-height: 100vh;
+      overflow-x: clip;
+    }
+
+    .onboarding-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: rgba(7, 9, 16, 0.84);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      opacity: 1;
+      transition: opacity 220ms ease;
+    }
+
+    .onboarding-backdrop.is-hidden {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .onboarding-modal {
+      width: 100%;
+      max-width: 560px;
+      max-height: calc(100dvh - 32px);
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-lg);
+      box-shadow: 0 26px 68px rgba(0, 0, 0, 0.6);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      transform: translateY(0) scale(1);
+      transition: transform 220ms ease;
+    }
+
+    .onboarding-backdrop.is-hidden .onboarding-modal {
+      transform: translateY(10px) scale(0.98);
+    }
+
+    .onboarding-head {
+      padding: 20px 22px 16px;
+      border-bottom: 1px solid var(--line);
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      background: linear-gradient(135deg, rgba(95, 114, 255, 0.12), rgba(242, 97, 181, 0.09));
+      flex-shrink: 0;
+    }
+
+    .onboarding-logo {
+      width: 50px;
+      height: 50px;
+      flex-shrink: 0;
+      border-radius: 14px;
+      background: var(--surface-inset);
+      border: 1px solid var(--line);
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+    }
+
+    .onboarding-logo img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+
+    .onboarding-head h1 {
+      margin: 0;
+      font-size: 1.22rem;
+      line-height: 1.25;
+      overflow-wrap: break-word;
+    }
+
+    .onboarding-head p {
+      margin: 4px 0 0;
+      font-size: 0.86rem;
+      color: var(--muted);
+    }
+
+    .onboarding-body {
+      padding: 18px 22px;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .guide-steps {
+      display: grid;
+      gap: 10px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .guide-step {
+      display: grid;
+      grid-template-columns: 30px minmax(0, 1fr);
+      gap: 12px;
+      align-items: start;
+      padding: 11px 12px;
+      background: var(--surface-elevated);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-md);
+    }
+
+    .step-num {
+      width: 30px;
+      height: 30px;
+      border-radius: 999px;
+      background: var(--accent-grad);
+      color: #ffffff;
+      font-weight: 700;
+      font-size: 0.86rem;
+      display: grid;
+      place-items: center;
+    }
+
+    .guide-step strong {
+      display: block;
+      font-size: 0.92rem;
+      margin-bottom: 2px;
+    }
+
+    .guide-step span {
+      display: block;
+      font-size: 0.83rem;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+
+    .onboarding-note {
+      margin: 12px 0 0;
+      font-size: 0.8rem;
+      color: var(--muted);
+      background: var(--surface-inset);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+    }
+
+    .onboarding-foot {
+      padding: 14px 22px calc(16px + env(safe-area-inset-bottom));
+      border-top: 1px solid var(--line);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      flex-shrink: 0;
+    }
+
+    .call-navbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(12, 14, 23, 0.88);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--line);
+      padding: calc(10px + env(safe-area-inset-top)) 16px 10px;
+    }
+
+    .call-navbar-inner {
+      max-width: 1140px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .call-brand {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      min-width: 0;
+    }
+
+    .brand-mark {
+      width: 40px;
+      height: 40px;
+      border-radius: 11px;
+      background: var(--surface-elevated);
+      border: 1px solid var(--line);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      overflow: hidden;
+    }
+
+    .brand-mark img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+
+    .brand-text {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .brand-text strong {
+      font-size: 1.04rem;
+      letter-spacing: -0.01em;
+      overflow-wrap: break-word;
+    }
+
+    #callStatus {
+      font-size: 0.8rem;
+      color: var(--muted);
+      font-weight: 500;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 65vw;
+    }
+
+    .nav-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .container {
+      max-width: 1140px;
+      margin: 18px auto 0;
+      padding: 0 16px;
+      display: grid;
+      gap: 16px;
+    }
+
+    .main-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+      gap: 16px;
+      align-items: start;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-lg);
+      padding: 18px;
+      box-shadow: var(--shadow-card);
+      min-width: 0;
+    }
+
+    .card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+
+    .card h2 {
+      margin: 0;
+      font-size: 1.02rem;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+    }
+
+    .card-sub {
+      margin: 0;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .videos {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 14px;
+    }
+
+    .video-box {
+      position: relative;
+      background: var(--surface-inset);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+    }
+
+    video.stream-view {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      display: block;
+      object-fit: cover;
+      background: var(--surface-inset);
+    }
+
+    .video-cap {
+      position: absolute;
+      left: 10px;
+      bottom: 10px;
+      padding: 4px 11px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: #ffffff;
+      background: rgba(8, 10, 17, 0.78);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      backdrop-filter: blur(6px);
+    }
+
+    button {
+      min-height: 42px;
+      padding: 9px 15px;
+      border-radius: var(--radius-sm);
+      border: 1px solid transparent;
+      background: var(--accent-grad);
+      color: #ffffff;
+      font-family: var(--font-ui);
+      font-size: 0.86rem;
+      font-weight: 600;
+      cursor: pointer;
+      touch-action: manipulation;
+      transition: transform 130ms ease, opacity 140ms ease, background-color 140ms ease, border-color 140ms ease, box-shadow 140ms ease;
+    }
+
+    button:hover:not(:disabled) {
+      opacity: 0.96;
+      transform: translateY(-1px);
+      box-shadow: 0 6px 18px var(--accent-glow);
+    }
+
+    button:active:not(:disabled) {
+      transform: translateY(0);
+      box-shadow: none;
+    }
+
+    button:disabled {
+      opacity: 0.42;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+
+    button.ghost {
+      background: var(--surface-elevated);
+      color: var(--ink);
+      border-color: var(--line);
+    }
+
+    button.ghost:hover:not(:disabled) {
+      background: #242940;
+      border-color: #3b4466;
+      box-shadow: none;
+    }
+
+    button.warn {
+      background: var(--danger);
+      color: #ffffff;
+    }
+
+    button.warn:hover:not(:disabled) {
+      background: var(--danger-hover);
+      box-shadow: 0 6px 18px rgba(225, 29, 72, 0.28);
+    }
+
+    :focus-visible {
+      outline: 3px solid var(--accent-blue);
+      outline-offset: 2px;
+    }
+
+    label {
+      display: block;
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--ink);
+      margin: 10px 0 6px;
+    }
+
+    input[type="text"],
+    input[type="url"],
+    input[type="file"],
+    textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius-sm);
+      font-family: var(--font-ui);
+      font-size: 16px;
+      color: var(--ink);
+      background: var(--surface-inset);
+      margin-bottom: 10px;
+      transition: border-color 140ms ease;
+    }
+
+    input[type="file"] {
+      padding: 8px 10px;
+      font-size: 0.88rem;
+      cursor: pointer;
+    }
+
+    input:focus,
+    textarea:focus {
+      border-color: var(--accent-purple);
+      outline: none;
+    }
+
+    textarea {
+      font-family: var(--font-code);
+      font-size: 0.82rem;
+      min-height: 90px;
+      resize: vertical;
+      line-height: 1.45;
+    }
+
+    .inline-row {
+      display: flex;
+      gap: 8px;
+      align-items: stretch;
+      margin-bottom: 10px;
+    }
+
+    .inline-row input {
+      margin-bottom: 0;
+      flex: 1;
+      min-width: 0;
+    }
+
+    .btns {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 4px 0 12px;
+    }
+
+    .feed {
+      display: grid;
+      gap: 12px;
+      margin-top: 12px;
+      max-height: 360px;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      padding-right: 4px;
+    }
+
+    .feed-item {
+      border: 1px solid var(--line);
+      background: var(--surface-elevated);
+      border-radius: var(--radius-md);
+      padding: 12px;
+      overflow-wrap: break-word;
+    }
+
+    .feed-meta {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-bottom: 6px;
+      font-weight: 600;
+    }
+
+    .feed-item img {
+      max-width: 100%;
+      max-height: 320px;
+      border-radius: var(--radius-sm);
+      display: block;
+      margin-top: 8px;
+    }
+
+    .feed-item audio,
+    .feed-item video.embedded-media {
+      width: 100%;
+      max-height: 320px;
+      margin-top: 8px;
+      border-radius: var(--radius-sm);
+      background: var(--surface-inset);
+    }
+
+    .download-link {
+      display: inline-block;
+      margin-top: 8px;
+      font-weight: 600;
+      font-size: 0.88rem;
+      color: #a9beff;
+      text-decoration: none;
+    }
+
+    .download-link:hover {
+      text-decoration: underline;
+    }
+
+    .err-msg {
+      color: #fb7185;
+      font-size: 0.84rem;
+      min-height: 1.1em;
+      margin-bottom: 4px;
+    }
+
+    .logo-slot {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    @media (max-width: 860px) {
+      .main-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .call-navbar {
+        padding: calc(8px + env(safe-area-inset-top)) 12px 10px;
+      }
+
+      .call-navbar-inner {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 10px;
+      }
+
+      .nav-actions {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
+      }
+
+      .nav-actions button {
+        width: 100%;
+        padding: 9px 10px;
+        font-size: 0.82rem;
+      }
+
+      #hangupBtn {
+        grid-column: 1 / -1;
+      }
+
+      .container {
+        margin-top: 12px;
+        padding: 0 12px;
+        gap: 12px;
+      }
+
+      .card {
+        padding: 14px;
+        border-radius: 14px;
+      }
+
+      .videos {
+        grid-template-columns: 1fr;
+      }
+
+      .btns {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .btns button {
+        width: 100%;
+        font-size: 0.82rem;
+        padding: 9px 10px;
+      }
+
+      .inline-row {
+        flex-direction: column;
+      }
+
+      .inline-row button {
+        width: 100%;
+      }
+
+      .onboarding-backdrop {
+        padding: 10px;
+        align-items: flex-end;
+      }
+
+      .onboarding-modal {
+        max-height: 92dvh;
+        border-radius: 18px 18px 14px 14px;
+      }
+
+      .onboarding-foot {
+        flex-direction: column;
+        align-items: stretch;
+      }
+
+      .onboarding-foot button {
+        width: 100%;
+      }
+
+      .onboarding-foot .card-sub {
+        text-align: center;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      button,
+      .onboarding-backdrop,
+      .onboarding-modal {
+        transition: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div id="onboardingBackdrop" class="onboarding-backdrop" role="dialog" aria-modal="true" aria-labelledby="onboardingTitle">
+    <div class="onboarding-modal">
+      <div class="onboarding-head">
+        <div class="onboarding-logo" aria-hidden="true">
+          <img src="ulak-logo.png" alt="Ulak logosu" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';" />
+          <svg class="logo-slot" viewBox="0 0 100 100" style="display:none;" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="ulakGradModal" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#5f72ff"/>
+                <stop offset="50%" stop-color="#9b51e0"/>
+                <stop offset="100%" stop-color="#f261b5"/>
+              </linearGradient>
+              <linearGradient id="ulakGradInner" x1="100%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stop-color="#f261b5"/>
+                <stop offset="55%" stop-color="#9b51e0"/>
+                <stop offset="100%" stop-color="#5f72ff"/>
+              </linearGradient>
+            </defs>
+            <circle cx="50" cy="50" r="44" fill="none" stroke="url(#ulakGradModal)" stroke-width="6.5"/>
+            <circle cx="50" cy="50" r="32" fill="none" stroke="url(#ulakGradInner)" stroke-width="6"/>
+            <path d="M29 38 C39 45, 51 31, 71 38 L71 44 C51 37, 39 51, 29 44 Z" fill="url(#ulakGradModal)"/>
+            <path d="M29 48 C39 55, 51 41, 71 48 L71 54 C51 47, 39 61, 29 54 Z" fill="url(#ulakGradModal)"/>
+            <path d="M29 58 C39 65, 51 51, 71 58 L71 64 C51 57, 39 71, 29 64 Z" fill="url(#ulakGradModal)"/>
+          </svg>
+        </div>
+        <div>
+          <h1 id="onboardingTitle" data-i18n="onboardingTitle">Ulak'a Hoş Geldiniz</h1>
+          <p data-i18n="onboardingSubtitle">Sunucusuz, doğrudan (P2P) görüntülü görüşme ve dosya paylaşımı</p>
+        </div>
+      </div>
+
+      <div class="onboarding-body">
+        <ol class="guide-steps">
+          <li class="guide-step">
+            <div class="step-num">1</div>
+            <div>
+              <strong data-i18n="step1Title">Medyayı Başlatın</strong>
+              <span data-i18n="step1Body">Üst çubuktan Görüntülü Başlat veya Sadece Sesli butonuna basarak kamera/mikrofon izni verin.</span>
+            </div>
+          </li>
+          <li class="guide-step">
+            <div class="step-num">2</div>
+            <div>
+              <strong data-i18n="step2Title">Bağlantı Kodunu Oluşturun ve Gönderin</strong>
+              <span data-i18n="step2Body">Görüşmeyi başlatan kişi Teklif Kodu Oluştur der, kodu kopyalayıp karşı tarafa gönderir.</span>
+            </div>
+          </li>
+          <li class="guide-step">
+            <div class="step-num">3</div>
+            <div>
+              <strong data-i18n="step3Title">Cevap Kodu ile Eşleşin</strong>
+              <span data-i18n="step3Body">Karşı taraf kodu Gelen Kod alanına yapıştırıp Cevap Kodu Üret der ve oluşan kodu geri gönderir.</span>
+            </div>
+          </li>
+          <li class="guide-step">
+            <div class="step-num">4</div>
+            <div>
+              <strong data-i18n="step4Title">Görüşün ve Paylaşın</strong>
+              <span data-i18n="step4Body">İlk kişi gelen cevabı yapıştırıp Cevabı Bağla dediğinde görüntü, ses, ekran, link ve dosya paylaşımı açılır.</span>
+            </div>
+          </li>
+        </ol>
+        <p class="onboarding-note" data-i18n="onboardingNote">
+          Gizlilik notu: Ulak içerik depolayan bir sunucu kullanmaz. Bağlantı kurma aşamasında STUN sunucusu kullanılır ve görüşme eşler arasında doğrudan (P2P) ilerler.
+        </p>
+      </div>
+
+      <div class="onboarding-foot">
+        <span class="card-sub" data-i18n="onboardingFootNote">Bu ekran her açılışta gösterilir.</span>
+        <button id="closeOnboardingBtn" type="button" data-i18n="closeOnboardingBtn">Anladım, Ulak'ı Başlat</button>
+      </div>
+    </div>
+  </div>
+
+  <nav class="call-navbar" aria-label="Görüşme Kontrol Çubuğu">
+    <div class="call-navbar-inner">
+      <div class="call-brand">
+        <div class="brand-mark" aria-hidden="true">
+          <img src="ulak-logo.png" alt="Ulak logosu" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';" />
+          <svg class="logo-slot" viewBox="0 0 100 100" style="display:none;" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="ulakGradNav" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#5f72ff"/>
+                <stop offset="50%" stop-color="#9b51e0"/>
+                <stop offset="100%" stop-color="#f261b5"/>
+              </linearGradient>
+              <linearGradient id="ulakGradNavInner" x1="100%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stop-color="#f261b5"/>
+                <stop offset="55%" stop-color="#9b51e0"/>
+                <stop offset="100%" stop-color="#5f72ff"/>
+              </linearGradient>
+            </defs>
+            <circle cx="50" cy="50" r="44" fill="none" stroke="url(#ulakGradNav)" stroke-width="6.5"/>
+            <circle cx="50" cy="50" r="32" fill="none" stroke="url(#ulakGradNavInner)" stroke-width="6"/>
+            <path d="M29 38 C39 45, 51 31, 71 38 L71 44 C51 37, 39 51, 29 44 Z" fill="url(#ulakGradNav)"/>
+            <path d="M29 48 C39 55, 51 41, 71 48 L71 54 C51 47, 39 61, 29 54 Z" fill="url(#ulakGradNav)"/>
+            <path d="M29 58 C39 65, 51 51, 71 58 L71 64 C51 57, 39 71, 29 64 Z" fill="url(#ulakGradNav)"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <strong>Ulak</strong>
+          <span id="callStatus">Durum: Bekleniyor...</span>
+        </div>
+      </div>
+
+      <div class="nav-actions">
+        <button id="langToggleBtn" type="button" class="ghost">English</button>
+        <button id="openGuideBtn" type="button" class="ghost" data-i18n="openGuideBtn">Rehber </button>
+        <button id="startCamBtn" type="button" data-i18n="startCamBtn">Görüntülü Başlat </button>
+        <button id="startMicBtn" type="button" class="ghost" data-i18n="startMicBtn">Sadece Sesli </button>
+        <button id="toggleCamBtn" type="button" class="ghost" disabled>Kamerayı Kapat</button>
+        <button id="toggleMicBtn" type="button" class="ghost" disabled>Mikrofonu Kapat</button>
+        <button id="shareScreenBtn" type="button" class="ghost" disabled>Ekran Paylaş</button>
+        <button id="hangupBtn" type="button" class="warn" disabled data-i18n="hangupBtn">Aramayı Bitir </button>
+      </div>
+    </div>
+  </nav>
+
+  <div class="container">
+    <section class="card" aria-label="Görüntü ve Ekran Alanı">
+      <div class="card-head">
+        <h2 data-i18n="videoSectionTitle">Görüşme Ekranı</h2>
+        <span class="card-sub" data-i18n="videoSectionSub">P2P WebRTC</span>
+      </div>
+      <div class="videos">
+        <div class="video-box">
+          <video id="localVideo" class="stream-view" autoplay playsinline muted></video>
+          <div class="video-cap" data-i18n="localCap">Sen</div>
+        </div>
+        <div class="video-box">
+          <video id="remoteVideo" class="stream-view" autoplay playsinline></video>
+          <div class="video-cap" data-i18n="remoteCap">Karşı Taraf</div>
+        </div>
+      </div>
+    </section>
+
+    <div class="main-grid">
+      <section class="card" aria-label="Bağlantı Kurma">
+        <div class="card-head">
+          <h2 data-i18n="signalTitle">Bağlantı Kodu</h2>
+          <span class="card-sub" data-i18n="signalSub">Her görüşmede eşleştirilir</span>
+        </div>
+        <div class="btns">
+          <button id="makeOfferBtn" type="button" disabled data-i18n="makeOfferBtn">Teklif Kodu Oluştur</button>
+          <button id="makeAnswerBtn" type="button" class="ghost" disabled data-i18n="makeAnswerBtn">Cevap Kodu Üret</button>
+          <button id="applyAnswerBtn" type="button" class="ghost" disabled data-i18n="applyAnswerBtn">Cevabı Bağla</button>
+          <button id="copyOfferBtn" type="button" class="ghost" data-i18n="copyOfferBtn">Kodu Kopyala</button>
+        </div>
+
+        <label for="outSdp" data-i18n="outSdpLabel">Oluşan Kod</label>
+        <textarea id="outSdp" readonly placeholder="Oluşan kodu kopyalayıp karşı tarafa gönder..."></textarea>
+
+        <label for="inSdp" data-i18n="inSdpLabel">Gelen Kod</label>
+        <textarea id="inSdp" placeholder="Karşı taraftan gelen kodu buraya yapıştır..."></textarea>
+      </section>
+
+      <section class="card" aria-label="Link, Belge ve Medya Paylaşımı">
+        <div class="card-head">
+          <h2 data-i18n="shareTitle">Link, Belge ve Medya Paylaşımı</h2>
+          <span class="card-sub" data-i18n="shareSub">32 KB parçalı aktarım</span>
+        </div>
+
+        <label for="linkInput" data-i18n="linkLabel">Link Ekle</label>
+        <div class="inline-row">
+          <input id="linkInput" type="url" placeholder="https://ornek.com" aria-describedby="shareErr" disabled />
+          <button id="sendLinkBtn" type="button" disabled data-i18n="sendLinkBtn">Link Ekle </button>
+        </div>
+
+        <label for="fileInput" data-i18n="fileLabel">Belge / Fotoğraf / Ses / Video Yükle</label>
+        <div class="inline-row">
+          <input id="fileInput" type="file" aria-describedby="shareErr" disabled />
+          <button id="sendFileBtn" type="button" class="ghost" disabled data-i18n="sendFileBtn">Gönder </button>
+        </div>
+        <div id="shareErr" class="err-msg" role="alert"></div>
+
+        <div id="shareFeed" class="feed" aria-live="polite"></div>
+      </section>
+    </div>
+  </div>
+
+  <script>
+    const i18n = {
+      tr: {
+        pageTitle: "Ulak — P2P Görüntülü Görüşme ve Paylaşım",
+        langToggleBtn: "English",
+        onboardingTitle: "Ulak'a Hoş Geldiniz",
+        onboardingSubtitle: "Sunucusuz, doğrudan (P2P) görüntülü görüşme ve dosya paylaşımı",
+        step1Title: "Medyayı Başlatın",
+        step1Body: "Üst çubuktan Görüntülü Başlat veya Sadece Sesli butonuna basarak kamera/mikrofon izni verin.",
+        step2Title: "Bağlantı Kodunu Oluşturun ve Gönderin",
+        step2Body: "Görüşmeyi başlatan kişi Teklif Kodu Oluştur der, kodu kopyalayıp karşı tarafa gönderir.",
+        step3Title: "Cevap Kodu ile Eşleşin",
+        step3Body: "Karşı taraf kodu Gelen Kod alanına yapıştırıp Cevap Kodu Üret der ve oluşan kodu geri gönderir.",
+        step4Title: "Görüşün ve Paylaşın",
+        step4Body: "İlk kişi gelen cevabı yapıştırıp Cevabı Bağla dediğinde görüntü, ses, ekran, link ve dosya paylaşımı açılır.",
+        onboardingNote: "Gizlilik notu: Ulak içerik depolayan bir sunucu kullanmaz. Bağlantı kurma aşamasında STUN sunucusu kullanılır ve görüşme eşler arasında doğrudan (P2P) ilerler.",
+        onboardingFootNote: "Bu ekran her açılışta gösterilir.",
+        closeOnboardingBtn: "Anladım, Ulak'ı Başlat ",
+        openGuideBtn: "Rehber ",
+        startCamBtn: "Görüntülü Başlat ",
+        startMicBtn: "Sadece Sesli ",
+        camOff: "Kamerayı Kapat",
+        camOn: "Kamerayı Aç",
+        micOff: "Mikrofonu Kapat",
+        micOn: "Mikrofonu Aç",
+        shareScreen: "Ekran Paylaş",
+        stopShareScreen: "Paylaşımı Durdur",
+        hangupBtn: "Aramayı Bitir ",
+        videoSectionTitle: "Görüşme Ekranı",
+        videoSectionSub: "P2P WebRTC",
+        localCap: "Sen",
+        remoteCap: "Karşı Taraf",
+        signalTitle: "Bağlantı Kodu",
+        signalSub: "Her görüşmede eşleştirilir",
+        makeOfferBtn: "Teklif Kodu Oluştur",
+        makeAnswerBtn: "Cevap Kodu Üret",
+        applyAnswerBtn: "Cevabı Bağla",
+        copyOfferBtn: "Kodu Kopyala ",
+        outSdpLabel: "Oluşan Kod",
+        outSdpPlaceholder: "Oluşan kodu kopyalayıp karşı tarafa gönder...",
+        inSdpLabel: "Gelen Kod",
+        inSdpPlaceholder: "Karşı taraftan gelen kodu buraya yapıştır...",
+        shareTitle: "Link, Belge ve Medya Paylaşımı",
+        shareSub: "32 KB parçalı aktarım",
+        linkLabel: "Link Ekle",
+        linkPlaceholder: "https://ornek.com",
+        sendLinkBtn: "Link Ekle ",
+        fileLabel: "Belge / Fotoğraf / Ses / Video Yükle",
+        sendFileBtn: "Gönder ",
+        statusPrefix: "Durum: ",
+        statusWaiting: "Bekleniyor...",
+        statusChannelOpen: "Bağlantı ve paylaşım kanalı açık.",
+        statusChannelClosed: "Paylaşım kanalı kapandı.",
+        statusCallActive: "Görüşme aktif.",
+        statusCamReady: "Kamera ve mikrofon hazır.",
+        statusMicReady: "Mikrofon hazır.",
+        statusMediaErr: "Medya erişimi sağlanamadı: ",
+        statusScreenStopped: "Ekran paylaşımı durduruldu.",
+        statusScreenSharing: "Ekran paylaşılıyor.",
+        statusScreenErr: "Ekran paylaşımı başlatılamadı: ",
+        statusOfferCreated: "Teklif kodu oluşturuldu.",
+        statusAnswerCreated: "Cevap kodu oluşturuldu.",
+        statusInvalidOffer: "Teklif kodu geçersiz: ",
+        statusAnswerApplied: "Cevap uygulandı, bağlanıyor...",
+        statusInvalidAnswer: "Cevap kodu geçersiz: ",
+        statusCopied: "Kod kopyalandı.",
+        statusSelectedCopy: "Kod seçildi, Ctrl+C ile kopyalayabilirsin.",
+        statusHangup: "Arama sonlandırıldı.",
+        errInvalidUrl: "Lütfen http:// veya https:// ile başlayan geçerli bir bağlantı gir.",
+        errChannelNotOpen: "Paylaşım kanalı henüz açık değil.",
+        errNoFile: "Lütfen önce bir dosya seç.",
+        labelLink: "Bağlantı",
+        downloadFile: "Dosyayı İndir / Aç"
+      },
+      en: {
+        pageTitle: "Ulak — P2P Video Call & Sharing",
+        langToggleBtn: "Türkçe",
+        onboardingTitle: "Welcome to Ulak",
+        onboardingSubtitle: "Serverless direct (P2P) video calls and file sharing",
+        step1Title: "Start Media",
+        step1Body: "Click Start Video or Audio Only in the top bar and grant camera/microphone permission.",
+        step2Title: "Create and Send Connection Code",
+        step2Body: "The caller clicks Create Offer, copies the code, and sends it to the other side.",
+        step3Title: "Match with Answer Code",
+        step3Body: "The other side pastes it into Incoming Code, clicks Generate Answer, and sends the answer back.",
+        step4Title: "Call and Share",
+        step4Body: "Once the first person pastes the answer and clicks Connect Answer, video, audio, screen, link, and file sharing unlock.",
+        onboardingNote: "Privacy note: Ulak does not use a server that stores content. A STUN server is used during connection setup and calls run directly peer-to-peer (P2P).",
+        onboardingFootNote: "This screen is shown on every launch.",
+        closeOnboardingBtn: "Got It, Start Ulak ",
+        openGuideBtn: "Guide ",
+        startCamBtn: "Start Video ",
+        startMicBtn: "Audio Only ",
+        camOff: "Turn Off Camera",
+        camOn: "Turn On Camera",
+        micOff: "Mute Mic",
+        micOn: "Unmute Mic",
+        shareScreen: "Share Screen",
+        stopShareScreen: "Stop Sharing",
+        hangupBtn: "End Call",
+        videoSectionTitle: "Call Screen",
+        videoSectionSub: "P2P WebRTC",
+        localCap: "You",
+        remoteCap: "Peer",
+        signalTitle: "Connection Code",
+        signalSub: "Paired on each call",
+        makeOfferBtn: "Create Offer",
+        makeAnswerBtn: "Generate Answer",
+        applyAnswerBtn: "Connect Answer",
+        copyOfferBtn: "Copy Code",
+        outSdpLabel: "Generated Code",
+        outSdpPlaceholder: "Copy the generated code and send it to the other side...",
+        inSdpLabel: "Incoming Code",
+        inSdpPlaceholder: "Paste the code received from the other side here...",
+        shareTitle: "Link, Document & Media Sharing",
+        shareSub: "32 KB chunked transfer",
+        linkLabel: "Add Link",
+        linkPlaceholder: "https://example.com",
+        sendLinkBtn: "Add Link",
+        fileLabel: "Upload Document / Photo / Audio / Video",
+        sendFileBtn: "Send",
+        statusPrefix: "Status: ",
+        statusWaiting: "Waiting...",
+        statusChannelOpen: "Connection and sharing channel open.",
+        statusChannelClosed: "Sharing channel closed.",
+        statusCallActive: "Call active.",
+        statusCamReady: "Camera and microphone ready.",
+        statusMicReady: "Microphone ready.",
+        statusMediaErr: "Media access failed: ",
+        statusScreenStopped: "Screen sharing stopped.",
+        statusScreenSharing: "Sharing screen.",
+        statusScreenErr: "Could not start screen sharing: ",
+        statusOfferCreated: "Offer code created.",
+        statusAnswerCreated: "Answer code created.",
+        statusInvalidOffer: "Invalid offer code: ",
+        statusAnswerApplied: "Answer applied, connecting...",
+        statusInvalidAnswer: "Invalid answer code: ",
+        statusCopied: "Code copied.",
+        statusSelectedCopy: "Code selected, press Ctrl+C to copy.",
+        statusHangup: "Call ended.",
+        errInvalidUrl: "Please enter a valid link starting with http:// or https://.",
+        errChannelNotOpen: "Sharing channel is not open yet.",
+        errNoFile: "Please select a file first.",
+        labelLink: "Link",
+        downloadFile: "Download / Open File"
+      }
+    };
+
+    let currentLang = "tr";
+    let statusKey = "statusWaiting";
+    let statusDetail = "";
+
+    function t(key) {
+      return i18n[currentLang]?.[key] ?? i18n.tr[key] ?? key;
+    }
+
+    const onboardingBackdrop = document.getElementById("onboardingBackdrop");
+    const closeOnboardingBtn = document.getElementById("closeOnboardingBtn");
+    const openGuideBtn = document.getElementById("openGuideBtn");
+    const langToggleBtn = document.getElementById("langToggleBtn");
+
+    function closeOnboarding() {
+      onboardingBackdrop.classList.add("is-hidden");
+    }
+
+    function openOnboarding() {
+      onboardingBackdrop.classList.remove("is-hidden");
+    }
+
+    closeOnboardingBtn.addEventListener("click", closeOnboarding);
+    openGuideBtn.addEventListener("click", openOnboarding);
+    onboardingBackdrop.addEventListener("click", (e) => {
+      if (e.target === onboardingBackdrop) closeOnboarding();
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && !onboardingBackdrop.classList.contains("is-hidden")) {
+        closeOnboarding();
+      }
+    });
+
+    const rtcConfig = {
+      iceServers: [{ urls: "stun:stun.l.google.com:19302" }]
+    };
+    const CHUNK_SIZE = 32768;
+
+    let localStream = null;
+    let cameraTrack = null;
+    let screenTrack = null;
+    let pc = null;
+    let dataChannel = null;
+    let incomingTransfer = null;
+
+    const el = {
+      status: document.getElementById("callStatus"),
+      startCamBtn: document.getElementById("startCamBtn"),
+      startMicBtn: document.getElementById("startMicBtn"),
+      toggleCamBtn: document.getElementById("toggleCamBtn"),
+      toggleMicBtn: document.getElementById("toggleMicBtn"),
+      shareScreenBtn: document.getElementById("shareScreenBtn"),
+      hangupBtn: document.getElementById("hangupBtn"),
+      localVideo: document.getElementById("localVideo"),
+      remoteVideo: document.getElementById("remoteVideo"),
+      makeOfferBtn: document.getElementById("makeOfferBtn"),
+      makeAnswerBtn: document.getElementById("makeAnswerBtn"),
+      applyAnswerBtn: document.getElementById("applyAnswerBtn"),
+      copyOfferBtn: document.getElementById("copyOfferBtn"),
+      outSdp: document.getElementById("outSdp"),
+      inSdp: document.getElementById("inSdp"),
+      linkInput: document.getElementById("linkInput"),
+      sendLinkBtn: document.getElementById("sendLinkBtn"),
+      fileInput: document.getElementById("fileInput"),
+      sendFileBtn: document.getElementById("sendFileBtn"),
+      shareErr: document.getElementById("shareErr"),
+      shareFeed: document.getElementById("shareFeed")
+    };
+
+    function refreshStatusText() {
+      el.status.textContent = t("statusPrefix") + t(statusKey) + statusDetail;
+    }
+
+    function setStatusKey(key, detail = "") {
+      statusKey = key;
+      statusDetail = detail;
+      refreshStatusText();
+    }
+
+    function refreshDynamicLabels() {
+      el.toggleCamBtn.textContent = cameraTrack && !cameraTrack.enabled ? t("camOn") : t("camOff");
+      const micTrack = localStream?.getAudioTracks()[0];
+      el.toggleMicBtn.textContent = micTrack && !micTrack.enabled ? t("micOn") : t("micOff");
+      el.shareScreenBtn.textContent = screenTrack ? t("stopShareScreen") : t("shareScreen");
+    }
+
+    function applyLanguage(lang) {
+      currentLang = lang;
+      document.documentElement.lang = lang;
+      document.title = t("pageTitle");
+      langToggleBtn.textContent = t("langToggleBtn");
+
+      document.querySelectorAll("[data-i18n]").forEach((node) => {
+        const key = node.getAttribute("data-i18n");
+        node.textContent = t(key);
+      });
+
+      el.outSdp.placeholder = t("outSdpPlaceholder");
+      el.inSdp.placeholder = t("inSdpPlaceholder");
+      el.linkInput.placeholder = t("linkPlaceholder");
+      refreshDynamicLabels();
+      refreshStatusText();
+    }
+
+    langToggleBtn.addEventListener("click", () => {
+      applyLanguage(currentLang === "tr" ? "en" : "tr");
+    });
+
+    function setShareEnabled(enabled) {
+      el.linkInput.disabled = !enabled;
+      el.sendLinkBtn.disabled = !enabled;
+      el.fileInput.disabled = !enabled;
+      el.sendFileBtn.disabled = !enabled;
+    }
+
+    function setupChannel(dc) {
+      dataChannel = dc;
+      dataChannel.binaryType = "arraybuffer";
+
+      dc.onopen = () => {
+        setShareEnabled(true);
+        setStatusKey("statusChannelOpen");
+      };
+
+      dc.onclose = () => {
+        setShareEnabled(false);
+        setStatusKey("statusChannelClosed");
+      };
+
+      dc.onmessage = event => {
+        if (typeof event.data === "string") {
+          handleControlMessage(event.data);
+        } else if (event.data instanceof ArrayBuffer) {
+          handleBinaryChunk(event.data);
+        }
+      };
+    }
+
+    function createPeer() {
+      if (pc) pc.close();
+      pc = new RTCPeerConnection(rtcConfig);
+
+      if (localStream) {
+        localStream.getTracks().forEach(track => pc.addTrack(track, localStream));
+      }
+
+      pc.ontrack = event => {
+        el.remoteVideo.srcObject = event.streams[0];
+        setStatusKey("statusCallActive");
+      };
+
+      pc.ondatachannel = event => {
+        setupChannel(event.channel);
+      };
+    }
+
+    function gatherSdp(peerConn) {
+      return new Promise(resolve => {
+        if (peerConn.iceGatheringState === "complete") {
+          resolve(JSON.stringify(peerConn.localDescription));
+          return;
+        }
+        const check = () => {
+          if (peerConn.iceGatheringState === "complete") {
+            peerConn.removeEventListener("icegatheringstatechange", check);
+            resolve(JSON.stringify(peerConn.localDescription));
+          }
+        };
+        peerConn.addEventListener("icegatheringstatechange", check);
+      });
+    }
+
+    async function initCallMedia(withVideo) {
+      try {
+        if (localStream) {
+          localStream.getTracks().forEach(t => t.stop());
+        }
+        screenTrack = null;
+        localStream = await navigator.mediaDevices.getUserMedia({
+          video: withVideo,
+          audio: true
+        });
+        cameraTrack = localStream.getVideoTracks()[0] || null;
+        el.localVideo.srcObject = localStream;
+        createPeer();
+
+        el.toggleCamBtn.disabled = !cameraTrack;
+        el.toggleMicBtn.disabled = false;
+        el.shareScreenBtn.disabled = false;
+        el.hangupBtn.disabled = false;
+        el.makeOfferBtn.disabled = false;
+        el.makeAnswerBtn.disabled = false;
+        el.applyAnswerBtn.disabled = false;
+        refreshDynamicLabels();
+
+        setStatusKey(withVideo ? "statusCamReady" : "statusMicReady");
+      } catch (err) {
+        setStatusKey("statusMediaErr", err.message);
+      }
+    }
+
+    el.startCamBtn.onclick = () => initCallMedia(true);
+    el.startMicBtn.onclick = () => initCallMedia(false);
+
+    el.toggleCamBtn.onclick = () => {
+      if (!cameraTrack || screenTrack) return;
+      cameraTrack.enabled = !cameraTrack.enabled;
+      refreshDynamicLabels();
+    };
+
+    el.toggleMicBtn.onclick = () => {
+      const micTrack = localStream?.getAudioTracks()[0];
+      if (!micTrack) return;
+      micTrack.enabled = !micTrack.enabled;
+      refreshDynamicLabels();
+    };
+
+    el.shareScreenBtn.onclick = async () => {
+      if (!pc) return;
+      try {
+        if (screenTrack) {
+          screenTrack.stop();
+          screenTrack = null;
+          const sender = pc.getSenders().find(s => s.track && s.track.kind === "video");
+          if (sender) await sender.replaceTrack(cameraTrack);
+          if (localStream) {
+            localStream.getVideoTracks().forEach(t => localStream.removeTrack(t));
+            if (cameraTrack) localStream.addTrack(cameraTrack);
+            el.localVideo.srcObject = localStream;
+          }
+          el.toggleCamBtn.disabled = !cameraTrack;
+          refreshDynamicLabels();
+          setStatusKey("statusScreenStopped");
+          return;
+        }
+
+        const displayStream = await navigator.mediaDevices.getDisplayMedia({ video: true });
+        screenTrack = displayStream.getVideoTracks()[0];
+        const sender = pc.getSenders().find(s => s.track && s.track.kind === "video");
+        if (sender) {
+          await sender.replaceTrack(screenTrack);
+        } else {
+          pc.addTrack(screenTrack, displayStream);
+        }
+        el.localVideo.srcObject = displayStream;
+        el.toggleCamBtn.disabled = true;
+        refreshDynamicLabels();
+        setStatusKey("statusScreenSharing");
+
+        screenTrack.onended = () => {
+          if (screenTrack) el.shareScreenBtn.click();
+        };
+      } catch (err) {
+        setStatusKey("statusScreenErr", err.message);
+      }
+    };
+
+    el.makeOfferBtn.onclick = async () => {
+      createPeer();
+      const dc = pc.createDataChannel("p2p-share");
+      setupChannel(dc);
+      const offer = await pc.createOffer();
+      await pc.setLocalDescription(offer);
+      el.outSdp.value = await gatherSdp(pc);
+      setStatusKey("statusOfferCreated");
+    };
+
+    el.makeAnswerBtn.onclick = async () => {
+      try {
+        const offer = JSON.parse(el.inSdp.value);
+        createPeer();
+        await pc.setRemoteDescription(offer);
+        const answer = await pc.createAnswer();
+        await pc.setLocalDescription(answer);
+        el.outSdp.value = await gatherSdp(pc);
+        setStatusKey("statusAnswerCreated");
+      } catch (err) {
+        setStatusKey("statusInvalidOffer", err.message);
+      }
+    };
+
+    el.applyAnswerBtn.onclick = async () => {
+      try {
+        const answer = JSON.parse(el.inSdp.value);
+        await pc.setRemoteDescription(answer);
+        setStatusKey("statusAnswerApplied");
+      } catch (err) {
+        setStatusKey("statusInvalidAnswer", err.message);
+      }
+    };
+
+    el.copyOfferBtn.onclick = async () => {
+      if (!el.outSdp.value) return;
+      try {
+        await navigator.clipboard.writeText(el.outSdp.value);
+        setStatusKey("statusCopied");
+      } catch {
+        el.outSdp.select();
+        setStatusKey("statusSelectedCopy");
+      }
+    };
+
+    function isSafeHttpUrl(raw) {
+      try {
+        const u = new URL(raw);
+        return u.protocol === "http:" || u.protocol === "https:";
+      } catch {
+        return false;
+      }
+    }
+
+    function renderLinkItem(senderLabel, urlStr) {
+      const box = document.createElement("div");
+      box.className = "feed-item";
+
+      const meta = document.createElement("div");
+      meta.className = "feed-meta";
+      meta.textContent = `${senderLabel} - ${t("labelLink")}`;
+
+      const a = document.createElement("a");
+      a.href = urlStr;
+      a.textContent = urlStr;
+      a.target = "_blank";
+      a.rel = "noopener noreferrer";
+      a.className = "download-link";
+
+      box.appendChild(meta);
+      box.appendChild(a);
+      el.shareFeed.prepend(box);
+    }
+
+    function renderMediaOrFile(senderLabel, fileName, mimeType, blob) {
+      const url = URL.createObjectURL(blob);
+      const box = document.createElement("div");
+      box.className = "feed-item";
+
+      const meta = document.createElement("div");
+      meta.className = "feed-meta";
+      meta.textContent = `${senderLabel} - ${fileName}`;
+      box.appendChild(meta);
+
+      if (mimeType.startsWith("image/")) {
+        const img = document.createElement("img");
+        img.src = url;
+        img.alt = fileName;
+        box.appendChild(img);
+      } else if (mimeType.startsWith("audio/")) {
+        const audio = document.createElement("audio");
+        audio.controls = true;
+        audio.src = url;
+        box.appendChild(audio);
+      } else if (mimeType.startsWith("video/")) {
+        const vid = document.createElement("video");
+        vid.controls = true;
+        vid.src = url;
+        vid.className = "embedded-media";
+        box.appendChild(vid);
+      }
+
+      const dl = document.createElement("a");
+      dl.href = url;
+      dl.download = fileName;
+      dl.textContent = `${t("downloadFile")} (${fileName})`;
+      dl.className = "download-link";
+      box.appendChild(dl);
+
+      el.shareFeed.prepend(box);
+    }
+
+    el.sendLinkBtn.onclick = () => {
+      el.shareErr.textContent = "";
+      const val = el.linkInput.value.trim();
+      if (!isSafeHttpUrl(val)) {
+        el.shareErr.textContent = t("errInvalidUrl");
+        return;
+      }
+      if (!dataChannel || dataChannel.readyState !== "open") {
+        el.shareErr.textContent = t("errChannelNotOpen");
+        return;
+      }
+      dataChannel.send(JSON.stringify({ kind: "link", url: val }));
+      renderLinkItem(t("localCap"), val);
+      el.linkInput.value = "";
+    };
+
+    function handleControlMessage(rawText) {
+      try {
+        const msg = JSON.parse(rawText);
+        if (msg.kind === "link" && isSafeHttpUrl(msg.url)) {
+          renderLinkItem(t("remoteCap"), msg.url);
+        } else if (msg.kind === "file-meta") {
+          incomingTransfer = {
+            name: msg.name || "dosya",
+            type: msg.type || "application/octet-stream",
+            size: msg.size || 0,
+            received: 0,
+            parts: []
+          };
+        } else if (msg.kind === "file-end" && incomingTransfer) {
+          const blob = new Blob(incomingTransfer.parts, { type: incomingTransfer.type });
+          renderMediaOrFile(t("remoteCap"), incomingTransfer.name, incomingTransfer.type, blob);
+          incomingTransfer = null;
+        }
+      } catch {
+      }
+    }
+
+    function handleBinaryChunk(buffer) {
+      if (!incomingTransfer) return;
+      incomingTransfer.parts.push(buffer);
+      incomingTransfer.received += buffer.byteLength;
+    }
+
+    async function waitBufferDrain(dc) {
+      while (dc.bufferedAmount > CHUNK_SIZE * 8 && dc.readyState === "open") {
+        await new Promise(r => setTimeout(r, 25));
+      }
+    }
+
+    el.sendFileBtn.onclick = async () => {
+      el.shareErr.textContent = "";
+      const file = el.fileInput.files[0];
+      if (!file) {
+        el.shareErr.textContent = t("errNoFile");
+        return;
+      }
+      if (!dataChannel || dataChannel.readyState !== "open") {
+        el.shareErr.textContent = t("errChannelNotOpen");
+        return;
+      }
+
+      const mimeType = file.type || "application/octet-stream";
+      dataChannel.send(JSON.stringify({
+        kind: "file-meta",
+        name: file.name,
+        type: mimeType,
+        size: file.size
+      }));
+
+      let offset = 0;
+      while (offset < file.size) {
+        await waitBufferDrain(dataChannel);
+        const slice = file.slice(offset, offset + CHUNK_SIZE);
+        const buf = await slice.arrayBuffer();
+        dataChannel.send(buf);
+        offset += buf.byteLength;
+      }
+
+      await waitBufferDrain(dataChannel);
+      dataChannel.send(JSON.stringify({ kind: "file-end" }));
+      renderMediaOrFile(t("localCap"), file.name, mimeType, file);
+      el.fileInput.value = "";
+    };
+
+    el.hangupBtn.onclick = () => {
+      if (screenTrack) { screenTrack.stop(); screenTrack = null; }
+      if (dataChannel) { dataChannel.close(); dataChannel = null; }
+      if (pc) { pc.close(); pc = null; }
+      if (localStream) { localStream.getTracks().forEach(t => t.stop()); localStream = null; }
+      cameraTrack = null;
+      incomingTransfer = null;
+
+      el.localVideo.srcObject = null;
+      el.remoteVideo.srcObject = null;
+      el.outSdp.value = "";
+      el.inSdp.value = "";
+      setShareEnabled(false);
+
+      el.toggleCamBtn.disabled = true;
+      el.toggleMicBtn.disabled = true;
+      el.shareScreenBtn.disabled = true;
+      el.hangupBtn.disabled = true;
+      el.makeOfferBtn.disabled = true;
+      el.makeAnswerBtn.disabled = true;
+      el.applyAnswerBtn.disabled = true;
+
+      setStatusKey("statusHangup");
+    };
+
+    applyLanguage("tr");
+  </script>
+</body>
+</html>

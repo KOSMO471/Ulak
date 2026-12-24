@@ -1,0 +1,984 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ulak — P2P Görüntülü Görüşme ve Paylaşım</title>
+  <style>
+    :root {
+      --bg: #0c0e17;
+      --surface: #141724;
+      --surface-alt: #1c2032;
+      --surface-inset: #080a11;
+      --text: #f4f6fb;
+      --muted: #9aa6be;
+      --line: #282e46;
+      --accent-blue: #5f72ff;
+      --accent-purple: #9b51e0;
+      --accent-pink: #f261b5;
+      --accent-grad: linear-gradient(135deg, #5f72ff 0%, #9b51e0 52%, #f261b5 100%);
+      --accent-glow: rgba(155, 81, 224, 0.24);
+      --accent-soft: rgba(155, 81, 224, 0.14);
+      --font-sans: "Segoe UI", system-ui, -apple-system, Roboto, Helvetica, Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      --radius-lg: 18px;
+      --radius-md: 13px;
+      --radius-sm: 9px;
+      --measure: 1120px;
+      --space-section: 56px;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      overflow-x: clip;
+      font-size: 100%;
+    }
+
+    body {
+      margin: 0;
+      overflow-x: clip;
+      background:
+        radial-gradient(ellipse at 14% 0%, rgba(95, 114, 255, 0.16), transparent 40%),
+        radial-gradient(ellipse at 86% 6%, rgba(242, 97, 181, 0.14), transparent 38%),
+        var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-size: 1rem;
+      line-height: 1.6;
+    }
+
+    a {
+      color: #b794ff;
+      text-decoration: none;
+      transition: color 140ms ease-out, opacity 140ms ease-out;
+    }
+
+    a:hover {
+      color: #f261b5;
+      text-decoration: underline;
+    }
+
+    :focus-visible {
+      outline: 3px solid var(--accent-blue);
+      outline-offset: 2px;
+    }
+
+    code {
+      font-family: var(--font-mono);
+      background-color: var(--surface-inset);
+      border: 1px solid var(--line);
+      padding: 2px 6px;
+      border-radius: 6px;
+      font-size: 0.88em;
+      color: var(--text);
+    }
+
+    .container {
+      width: min(var(--measure), calc(100% - 36px));
+      margin-inline: auto;
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background-color: rgba(12, 14, 23, 0.88);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .nav {
+      min-height: 70px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      flex-wrap: wrap;
+      padding-block: 8px;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      font-weight: 700;
+      font-size: 1.12rem;
+      color: var(--text);
+      letter-spacing: -0.01em;
+    }
+
+    .brand:hover {
+      text-decoration: none;
+    }
+
+    .brand-logo {
+      width: 40px;
+      height: 40px;
+      border-radius: 11px;
+      background-color: var(--surface-alt);
+      border: 1px solid var(--line);
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    .brand-logo img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+
+    .logo-slot {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .mode-pill {
+      padding: 3px 9px;
+      border-radius: 999px;
+      background-color: var(--accent-soft);
+      border: 1px solid rgba(155, 81, 224, 0.35);
+      color: var(--text);
+      font-size: 0.76rem;
+      font-weight: 600;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+      font-size: 0.92rem;
+    }
+
+    .nav-links a:not(.btn-nav) {
+      color: var(--muted);
+      font-weight: 500;
+    }
+
+    .nav-links a:not(.btn-nav):hover {
+      color: var(--text);
+      text-decoration: none;
+    }
+
+    .btn-lang {
+      min-height: 36px;
+      padding: 6px 12px;
+      border-radius: var(--radius-sm);
+      background-color: var(--surface-alt);
+      border: 1px solid var(--line);
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 120ms ease-out, border-color 140ms ease-out, background-color 140ms ease-out;
+    }
+
+    .btn-lang:hover {
+      border-color: var(--accent-purple);
+      background-color: #23283d;
+    }
+
+    .btn-lang:active {
+      transform: scale(0.98);
+    }
+
+    .btn-nav {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 9px 16px;
+      border-radius: var(--radius-sm);
+      background: var(--accent-grad);
+      color: #ffffff;
+      font-weight: 700;
+      border: 0;
+      transition: transform 120ms ease-out, box-shadow 140ms ease-out, opacity 140ms ease-out;
+    }
+
+    .btn-nav:hover {
+      color: #ffffff;
+      text-decoration: none;
+      transform: translateY(-1px);
+      box-shadow: 0 6px 18px var(--accent-glow);
+    }
+
+    .btn-nav:active,
+    .btn-launch:active,
+    .btn-secondary:active {
+      transform: scale(0.98);
+      box-shadow: none;
+    }
+
+    main {
+      padding-block: 38px 72px;
+      display: grid;
+      gap: var(--space-section);
+    }
+
+    .hero {
+      padding-block: 14px 40px;
+      display: grid;
+      gap: 20px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .meta-line {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-size: 0.88rem;
+    }
+
+    .meta-item {
+      padding: 4px 11px;
+      border-radius: 8px;
+      background-color: var(--surface);
+      border: 1px solid var(--line);
+      color: var(--text);
+      font-weight: 500;
+    }
+
+    h1 {
+      margin: 0;
+      max-width: 24ch;
+      font-size: clamp(2rem, 4.2vw, 3.05rem);
+      line-height: 1.14;
+      letter-spacing: -0.025em;
+      font-weight: 700;
+      color: var(--text);
+      overflow-wrap: break-word;
+      min-width: 0;
+    }
+
+    .hero-lead {
+      margin: 0;
+      max-width: 68ch;
+      font-size: 1.06rem;
+      line-height: 1.65;
+      color: var(--muted);
+    }
+
+    .action-stack {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 12px;
+      margin-top: 4px;
+    }
+
+    .btn-launch {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 2px;
+      padding: 15px 24px;
+      border-radius: var(--radius-md);
+      background: var(--accent-grad);
+      color: #ffffff;
+      font-weight: 700;
+      font-size: 1.04rem;
+      transition: transform 120ms ease-out, box-shadow 140ms ease-out, opacity 140ms ease-out;
+    }
+
+    .btn-launch:hover {
+      color: #ffffff;
+      text-decoration: none;
+      transform: translateY(-1px);
+      box-shadow: 0 10px 24px var(--accent-glow);
+    }
+
+    .btn-launch small {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: #ffffff;
+      opacity: 0.92;
+    }
+
+    .secondary-actions {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      width: 100%;
+    }
+
+    .btn-secondary {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 3px;
+      padding: 13px 16px;
+      border-radius: var(--radius-sm);
+      background-color: var(--surface);
+      border: 1px solid var(--line);
+      color: var(--text);
+      font-weight: 600;
+      font-size: 0.95rem;
+      transition: transform 120ms ease-out, border-color 140ms ease-out, background-color 140ms ease-out;
+    }
+
+    .btn-secondary:hover {
+      border-color: var(--accent-purple);
+      background-color: var(--surface-alt);
+      text-decoration: none;
+    }
+
+    .btn-secondary small {
+      font-size: 0.8rem;
+      font-weight: 400;
+      color: var(--muted);
+    }
+
+    .info-panel {
+      margin-top: 6px;
+      padding: 18px 20px;
+      border-radius: var(--radius-md);
+      background-color: var(--surface);
+      border: 1px solid var(--line);
+      display: grid;
+      gap: 8px;
+      font-size: 0.92rem;
+      color: var(--muted);
+    }
+
+    .info-panel strong {
+      color: var(--text);
+    }
+
+    .info-panel p {
+      margin: 0;
+    }
+
+    .section-block {
+      display: grid;
+      gap: 20px;
+      padding-bottom: 44px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .section-block:last-child {
+      border-bottom: 0;
+      padding-bottom: 0;
+    }
+
+    .section-header {
+      display: grid;
+      gap: 6px;
+    }
+
+    h2 {
+      margin: 0;
+      font-size: clamp(1.38rem, 2.4vw, 1.8rem);
+      line-height: 1.24;
+      letter-spacing: -0.02em;
+      font-weight: 700;
+      color: var(--text);
+      overflow-wrap: break-word;
+      min-width: 0;
+    }
+
+    h3 {
+      margin: 0;
+      font-size: 1.06rem;
+      line-height: 1.35;
+      letter-spacing: -0.01em;
+      font-weight: 700;
+      color: var(--text);
+      overflow-wrap: break-word;
+      min-width: 0;
+    }
+
+    .section-desc {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.98rem;
+    }
+
+    .feature-list {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .feature-item {
+      padding: 20px;
+      border-radius: var(--radius-md);
+      background-color: var(--surface);
+      border: 1px solid var(--line);
+      display: grid;
+      gap: 8px;
+    }
+
+    .feature-item p {
+      margin: 0;
+      font-size: 0.94rem;
+      color: var(--muted);
+    }
+
+    .steps-list {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .step-card {
+      padding: 18px 20px;
+      border-radius: var(--radius-md);
+      background-color: var(--surface);
+      border: 1px solid var(--line);
+      display: grid;
+      grid-template-columns: 32px minmax(0, 1fr);
+      gap: 14px;
+      align-items: start;
+    }
+
+    .step-badge {
+      width: 32px;
+      height: 32px;
+      border-radius: 999px;
+      background: var(--accent-grad);
+      color: #ffffff;
+      font-weight: 700;
+      font-size: 0.88rem;
+      display: grid;
+      place-items: center;
+    }
+
+    .step-card p {
+      margin: 4px 0 0;
+      font-size: 0.92rem;
+      color: var(--muted);
+    }
+
+    .table-wrap {
+      display: grid;
+      gap: 10px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background-color: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+      font-size: 0.94rem;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    tr:last-child td {
+      border-bottom: 0;
+    }
+
+    th {
+      background-color: var(--surface-alt);
+      color: var(--text);
+      font-weight: 600;
+    }
+
+    td {
+      color: var(--muted);
+    }
+
+    td strong {
+      color: var(--text);
+    }
+
+    .info-list {
+      margin: 0;
+      padding-left: 20px;
+      display: grid;
+      gap: 12px;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .info-list strong {
+      color: var(--text);
+    }
+
+    .legal-box {
+      padding: 18px 20px;
+      border-radius: var(--radius-md);
+      background-color: var(--surface-alt);
+      border: 1px solid rgba(155, 81, 224, 0.35);
+      display: grid;
+      gap: 10px;
+      font-size: 0.92rem;
+      color: var(--muted);
+    }
+
+    .legal-box strong {
+      color: var(--text);
+    }
+
+    .legal-box p {
+      margin: 0;
+    }
+
+    footer {
+      border-top: 1px solid var(--line);
+      padding-block: 28px;
+      background-color: var(--surface);
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    .footer-inner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .footer-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 18px;
+    }
+
+    @media (max-width: 780px) {
+      .feature-list,
+      .steps-list,
+      .secondary-actions {
+        grid-template-columns: minmax(0, 1fr);
+      }
+
+      .btn-launch {
+        width: 100%;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html {
+        scroll-behavior: auto;
+      }
+
+      a,
+      .btn-nav,
+      .btn-launch,
+      .btn-secondary,
+      .btn-lang {
+        transition: opacity 160ms ease;
+        transform: none;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="container nav">
+    <a class="brand" href="#">
+      <span class="brand-logo" aria-hidden="true">
+        <img src="ulak-logo.png" alt="Ulak logosu" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';" />
+        <svg class="logo-slot" viewBox="0 0 100 100" style="display:none;" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="ulakHomeGradOuter" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#5f72ff"/>
+              <stop offset="50%" stop-color="#9b51e0"/>
+              <stop offset="100%" stop-color="#f261b5"/>
+            </linearGradient>
+            <linearGradient id="ulakHomeGradInner" x1="100%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stop-color="#f261b5"/>
+              <stop offset="55%" stop-color="#9b51e0"/>
+              <stop offset="100%" stop-color="#5f72ff"/>
+            </linearGradient>
+          </defs>
+          <circle cx="50" cy="50" r="44" fill="none" stroke="url(#ulakHomeGradOuter)" stroke-width="6.5"/>
+          <circle cx="50" cy="50" r="32" fill="none" stroke="url(#ulakHomeGradInner)" stroke-width="6"/>
+          <path d="M29 38 C39 45, 51 31, 71 38 L71 44 C51 37, 39 51, 29 44 Z" fill="url(#ulakHomeGradOuter)"/>
+          <path d="M29 48 C39 55, 51 41, 71 48 L71 54 C51 47, 39 61, 29 54 Z" fill="url(#ulakHomeGradOuter)"/>
+          <path d="M29 58 C39 65, 51 51, 71 58 L71 64 C51 57, 39 71, 29 64 Z" fill="url(#ulakHomeGradOuter)"/>
+        </svg>
+      </span>
+      <span>Ulak</span>
+      <span class="mode-pill">P2P WebRTC</span>
+    </a>
+
+    <nav class="nav-links" aria-label="Ana menü" data-i18n-aria="navLabel">
+      <a href="#hakkinda" data-i18n="navAbout">Ulak Nedir?</a>
+      <a href="#nasil-calisir" data-i18n="navHow">Nasıl Çalışır?</a>
+      <a href="#paylasim" data-i18n="navFeatures">Paylaşım Desteği</a>
+      <a href="#gizlilik" data-i18n="navLegal">Gizlilik ve Yasal Uyarılar</a>
+      <button id="langBtn" class="btn-lang" type="button">English</button>
+      <a class="btn-nav" href="Ulak.html" data-i18n="navOpen">Ulak'ı Aç</a>
+    </nav>
+  </div>
+</header>
+
+<main class="container">
+
+  <section class="hero" id="hakkinda">
+    <div class="meta-line">
+      <span class="meta-item" data-i18n="metaP2p">Doğrudan P2P Bağlantı</span>
+      <span class="meta-item" data-i18n="metaNoStorage">İçerik Depolayan Sunucu Yok</span>
+      <span class="meta-item" data-i18n="metaSingleFile">Tek Dosya Web Uygulaması</span>
+    </div>
+
+    <h1 data-i18n="heroTitle">Sunucusuz, Doğrudan Eşler Arası Görüntülü Görüşme ve Paylaşım.</h1>
+
+    <p class="hero-lead" data-i18n="heroLead">
+      Ulak, WebRTC altyapısı kullanarak görüşmeleri ve paylaşımları aracı bir medya sunucusuna kaydetmeden
+      tarayıcılar arasında doğrudan aktaran bir iletişim uygulamasıdır. Görüntü, ses, ekran, bağlantı ve
+      32 KB parçalı dosya aktarımı tek ekrandan yönetilir.
+    </p>
+
+    <div class="action-stack">
+      <a class="btn-launch" href="Ulak.html">
+        <span data-i18n="launchTitle">Ulak Uygulamasını Aç</span>
+        <small data-i18n="launchSub">Doğrudan Ulak.html sayfasına git ve görüşme başlat</small>
+      </a>
+
+      <div class="secondary-actions">
+        <a class="btn-secondary" href="#nasil-calisir">
+          <span data-i18n="secHowTitle">Kurulum ve Eşleşme Adımları</span>
+          <small data-i18n="secHowSub">Teklif kodu ve cevap kodu ile bağlantı kurma</small>
+        </a>
+        <a class="btn-secondary" href="#paylasim">
+          <span data-i18n="secShareTitle">Desteklenen Paylaşım Türleri</span>
+          <small data-i18n="secShareSub">Link, belge, görsel, ses ve video aktarımı</small>
+        </a>
+      </div>
+    </div>
+
+    <div class="info-panel">
+      <p data-i18n-html="infoFile">
+        <strong>Çalışma Dosyası:</strong> Uygulama ekranı <code>Ulak.html</code> üzerinden açılır; marka görseli için
+        aynı dizinde <code>ulak-logo.png</code> bulunmazsa dahili vektör logo otomatik devreye girer.
+      </p>
+      <p data-i18n-html="infoNetwork">
+        <strong>Ağ Yapısı:</strong> Eşlerin birbirini bulabilmesi için bağlantı kurma aşamasında STUN sunucusu
+        (<code>stun:stun.l.google.com:19302</code>) kullanılır; görüşme ve veri kanalı eşler arasında doğrudan kurulur.
+      </p>
+    </div>
+  </section>
+
+  <section class="section-block" id="nasil-calisir">
+    <div class="section-header">
+      <h2 data-i18n="howTitle">Nasıl Çalışır?</h2>
+      <p class="section-desc" data-i18n="howDesc">Ulak'ta görüşme ve paylaşım kanalı dört kısa adımda eşleştirilir.</p>
+    </div>
+
+    <ol class="steps-list">
+      <li class="step-card">
+        <div class="step-badge">1</div>
+        <div>
+          <h3 data-i18n="step1Title">Medyayı Başlatın</h3>
+          <p data-i18n-html="step1Body"><code>Ulak.html</code> içinde Görüntülü Başlat veya Sadece Sesli seçeneğiyle kamera ve mikrofon izni verin.</p>
+        </div>
+      </li>
+
+      <li class="step-card">
+        <div class="step-badge">2</div>
+        <div>
+          <h3 data-i18n="step2Title">Teklif Kodu Oluşturun</h3>
+          <p data-i18n="step2Body">Görüşmeyi başlatan taraf Teklif Kodu Oluştur butonuna basar, oluşan kodu kopyalar ve karşı tarafa iletir.</p>
+        </div>
+      </li>
+
+      <li class="step-card">
+        <div class="step-badge">3</div>
+        <div>
+          <h3 data-i18n="step3Title">Cevap Kodu Üretin</h3>
+          <p data-i18n="step3Body">Karşı taraf gelen kodu Gelen Kod alanına yapıştırır, Cevap Kodu Üret der ve yanıt kodunu geri gönderir.</p>
+        </div>
+      </li>
+
+      <li class="step-card">
+        <div class="step-badge">4</div>
+        <div>
+          <h3 data-i18n="step4Title">Cevabı Bağlayın ve Paylaşın</h3>
+          <p data-i18n-html="step4Body">İlk kişi gelen cevabı yapıştırıp Cevabı Bağla dediğinde görüşme ve <code>p2p-share</code> veri kanalı açılır.</p>
+        </div>
+      </li>
+    </ol>
+  </section>
+
+  <section class="section-block" id="paylasim">
+    <div class="section-header">
+      <h2 data-i18n="featuresTitle">Özellikler ve Paylaşım Desteği</h2>
+      <p class="section-desc" data-i18n="featuresDesc">Görüşme sırasında ses/görüntü kontrolü ve veri kanalı üzerinden anlık paylaşım yapılabilir.</p>
+    </div>
+
+    <ul class="feature-list">
+      <li class="feature-item">
+        <h3 data-i18n="feat1Title">Görüntü, Ses ve Ekran Paylaşımı</h3>
+        <p data-i18n="feat1Body">Kamera ve mikrofonu ayrı ayrı açıp kapatabilir, görüşme sırasında ekran paylaşımına geçip tekrar kameraya dönebilirsiniz.</p>
+      </li>
+
+      <li class="feature-item">
+        <h3 data-i18n="feat2Title">Bağlantı ve Dosya Aktarımı</h3>
+        <p data-i18n-html="feat2Body"><code>http://</code> veya <code>https://</code> bağlantıları gönderebilir, dosyaları 32 KB (32768 bayt) parçalar halinde karşı tarafa aktarabilirsiniz.</p>
+      </li>
+
+      <li class="feature-item">
+        <h3 data-i18n="feat3Title">Akış İçi Önizleme ve İndirme</h3>
+        <p data-i18n="feat3Body">Gelen görseller, ses kayıtları ve videolar paylaşım akışında oynatılabilir veya önizlenebilir; tüm dosyalar indirme bağlantısı ile sunulur.</p>
+      </li>
+
+      <li class="feature-item">
+        <h3 data-i18n="feat4Title">Açılış Rehberi ve Tek Tuşla Kapatma</h3>
+        <p data-i18n="feat4Body">Başlangıç rehberi her açılışta görüntülenebilir veya üst çubuktan yeniden açılabilir; Aramayı Bitir ile akış ve bağlantılar temizlenir.</p>
+      </li>
+    </ul>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th data-i18n="thArea">Alan</th>
+            <th data-i18n="thBehavior">Davranış</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong data-i18n="tdMedia">Görüşme Medyası</strong></td>
+            <td data-i18n="tdMediaVal">Yerel ve karşı taraf video akışları ayrı kutularda görüntülenir</td>
+          </tr>
+          <tr>
+            <td><strong data-i18n="tdSignal">Sinyal Kodları</strong></td>
+            <td data-i18n="tdSignalVal">Teklif üretme, cevap üretme, cevap bağlama ve panoya kopyalama desteklenir</td>
+          </tr>
+          <tr>
+            <td><strong data-i18n="tdChunk">Dosya Parça Boyutu</strong></td>
+            <td data-i18n-html="tdChunkVal">32 KB (<code>32768</code> bayt) dilimler ve tampon boşaltma kontrolü ile aktarılır</td>
+          </tr>
+          <tr>
+            <td><strong data-i18n="tdLink">Bağlantı Güvenliği</strong></td>
+            <td data-i18n-html="tdLinkVal">Yalnızca <code>http:</code> ve <code>https:</code> protokolüne sahip bağlantılar kabul edilir</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="section-block" id="gizlilik">
+    <div class="section-header">
+      <h2 data-i18n="legalTitle">Gizlilik ve Yasal Uyarılar</h2>
+      <p class="section-desc" data-i18n="legalDesc">Ulak'ı kullanmadan önce bağlantı, veri ve sorumluluk sınırlarını inceleyin.</p>
+    </div>
+
+    <ul class="info-list">
+      <li data-i18n-html="legal1">
+        <strong>İçerik Depolama Yoktur:</strong> Ulak, paylaşılan dosyaları veya görüşme içeriklerini kaydeden merkezi bir sunucu kullanmaz; medya ve veri akışı tarayıcılar arasında doğrudan (P2P) gerçekleşir.
+      </li>
+      <li data-i18n-html="legal2">
+        <strong>Ağ ve STUN Bilgisi:</strong> Bağlantı kurulurken STUN sunucusu kullanılması nedeniyle ağ seviyesinde IP ve bağlantı meta verileri görülebilir; ağ koşullarına göre doğrudan P2P bağlantı her ortamda mümkün olmayabilir.
+      </li>
+      <li data-i18n-html="legal3">
+        <strong>Kullanıcı ve İçerik Sorumluluğu:</strong> Paylaşılan bağlantılar, dosyalar ve görüşme içeriklerinin hukuka uygunluğu, telif/veri hakları ve güvenliği tamamen kullanıcıların sorumluluğundadır; uygulama telifsiz veya yasa dışı paylaşım aracı olarak kullanılamaz.
+      </li>
+      <li data-i18n-html="legal4">
+        <strong>Garanti ve Sorumluluk Sınırı:</strong> Yazılım "olduğu gibi" (as-is) sunulur; kesinti, veri kaybı, ağ uyuşmazlığı veya üçüncü taraf bağlantı/dosya risklerinden dolayı açık ya da zımni garanti verilmez.
+      </li>
+    </ul>
+
+    <div class="legal-box">
+      <p data-i18n-html="legalNoticeBox">
+        <strong>Yasal Bilgilendirme:</strong> Bu sayfa ve Ulak uygulaması bilgilendirme ve iletişim amaçlı sunulur.
+        Kişisel verilerin korunması, iletişim gizliliği ve yürürlükteki mevzuata uyumdan kullanıcılar sorumludur;
+        karşı taraftan alınan bağlantılar ve dosyalar açılmadan önce kullanıcı tarafından değerlendirilmelidir.
+      </p>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="container footer-inner">
+    <div data-i18n="footerText">Ulak — Doğrudan P2P Görüntülü Görüşme ve Paylaşım</div>
+    <div class="footer-links">
+      <a href="Ulak.html" data-i18n="navOpen">Ulak'ı Aç</a>
+      <a href="#hakkinda" data-i18n="navAbout">Ulak Nedir?</a>
+      <a href="#nasil-calisir" data-i18n="navHow">Nasıl Çalışır?</a>
+      <a href="#gizlilik" data-i18n="navLegal">Gizlilik ve Yasal Uyarılar</a>
+    </div>
+  </div>
+</footer>
+
+<script>
+  const translations = {
+    tr: {
+      pageTitle: "Ulak — P2P Görüntülü Görüşme ve Paylaşım",
+      langBtn: "English",
+      navLabel: "Ana menü",
+      navAbout: "Ulak Nedir?",
+      navHow: "Nasıl Çalışır?",
+      navFeatures: "Paylaşım Desteği",
+      navLegal: "Gizlilik ve Yasal Uyarılar",
+      navOpen: "Ulak'ı Aç",
+      metaP2p: "Doğrudan P2P Bağlantı",
+      metaNoStorage: "İçerik Depolayan Sunucu Yok",
+      metaSingleFile: "Tek Dosya Web Uygulaması",
+      heroTitle: "Sunucusuz, Doğrudan Eşler Arası Görüntülü Görüşme ve Paylaşım.",
+      heroLead: "Ulak, WebRTC altyapısı kullanarak görüşmeleri ve paylaşımları aracı bir medya sunucusuna kaydetmeden tarayıcılar arasında doğrudan aktaran bir iletişim uygulamasıdır. Görüntü, ses, ekran, bağlantı ve 32 KB parçalı dosya aktarımı tek ekrandan yönetilir.",
+      launchTitle: "Ulak Uygulamasını Aç",
+      launchSub: "Doğrudan Ulak.html sayfasına git ve görüşme başlat",
+      secHowTitle: "Kurulum ve Eşleşme Adımları",
+      secHowSub: "Teklif kodu ve cevap kodu ile bağlantı kurma",
+      secShareTitle: "Desteklenen Paylaşım Türleri",
+      secShareSub: "Link, belge, görsel, ses ve video aktarımı",
+      infoFile: "<strong>Çalışma Dosyası:</strong> Uygulama ekranı <code>Ulak.html</code> üzerinden açılır; marka görseli için aynı dizinde <code>ulak-logo.png</code> bulunmazsa dahili vektör logo otomatik devreye girer.",
+      infoNetwork: "<strong>Ağ Yapısı:</strong> Eşlerin birbirini bulabilmesi için bağlantı kurma aşamasında STUN sunucusu (<code>stun:stun.l.google.com:19302</code>) kullanılır; görüşme ve veri kanalı eşler arasında doğrudan kurulur.",
+      howTitle: "Nasıl Çalışır?",
+      howDesc: "Ulak'ta görüşme ve paylaşım kanalı dört kısa adımda eşleştirilir.",
+      step1Title: "Medyayı Başlatın",
+      step1Body: "<code>Ulak.html</code> içinde Görüntülü Başlat veya Sadece Sesli seçeneğiyle kamera ve mikrofon izni verin.",
+      step2Title: "Teklif Kodu Oluşturun",
+      step2Body: "Görüşmeyi başlatan taraf Teklif Kodu Oluştur butonuna basar, oluşan kodu kopyalar ve karşı tarafa iletir.",
+      step3Title: "Cevap Kodu Üretin",
+      step3Body: "Karşı taraf gelen kodu Gelen Kod alanına yapıştırır, Cevap Kodu Üret der ve yanıt kodunu geri gönderir.",
+      step4Title: "Cevabı Bağlayın ve Paylaşın",
+      step4Body: "İlk kişi gelen cevabı yapıştırıp Cevabı Bağla dediğinde görüşme ve <code>p2p-share</code> veri kanalı açılır.",
+      featuresTitle: "Özellikler ve Paylaşım Desteği",
+      featuresDesc: "Görüşme sırasında ses/görüntü kontrolü ve veri kanalı üzerinden anlık paylaşım yapılabilir.",
+      feat1Title: "Görüntü, Ses ve Ekran Paylaşımı",
+      feat1Body: "Kamera ve mikrofonu ayrı ayrı açıp kapatabilir, görüşme sırasında ekran paylaşımına geçip tekrar kameraya dönebilirsiniz.",
+      feat2Title: "Bağlantı ve Dosya Aktarımı",
+      feat2Body: "<code>http://</code> veya <code>https://</code> bağlantıları gönderebilir, dosyaları 32 KB (32768 bayt) parçalar halinde karşı tarafa aktarabilirsiniz.",
+      feat3Title: "Akış İçi Önizleme ve İndirme",
+      feat3Body: "Gelen görseller, ses kayıtları ve videolar paylaşım akışında oynatılabilir veya önizlenebilir; tüm dosyalar indirme bağlantısı ile sunulur.",
+      feat4Title: "Açılış Rehberi ve Tek Tuşla Kapatma",
+      feat4Body: "Başlangıç rehberi her açılışta görüntülenebilir veya üst çubuktan yeniden açılabilir; Aramayı Bitir ile akış ve bağlantılar temizlenir.",
+      thArea: "Alan",
+      thBehavior: "Davranış",
+      tdMedia: "Görüşme Medyası",
+      tdMediaVal: "Yerel ve karşı taraf video akışları ayrı kutularda görüntülenir",
+      tdSignal: "Sinyal Kodları",
+      tdSignalVal: "Teklif üretme, cevap üretme, cevap bağlama ve panoya kopyalama desteklenir",
+      tdChunk: "Dosya Parça Boyutu",
+      tdChunkVal: "32 KB (<code>32768</code> bayt) dilimler ve tampon boşaltma kontrolü ile aktarılır",
+      tdLink: "Bağlantı Güvenliği",
+      tdLinkVal: "Yalnızca <code>http:</code> ve <code>https:</code> protokolüne sahip bağlantılar kabul edilir",
+      legalTitle: "Gizlilik ve Yasal Uyarılar",
+      legalDesc: "Ulak'ı kullanmadan önce bağlantı, veri ve sorumluluk sınırlarını inceleyin.",
+      legal1: "<strong>İçerik Depolama Yoktur:</strong> Ulak, paylaşılan dosyaları veya görüşme içeriklerini kaydeden merkezi bir sunucu kullanmaz; medya ve veri akışı tarayıcılar arasında doğrudan (P2P) gerçekleşir.",
+      legal2: "<strong>Ağ ve STUN Bilgisi:</strong> Bağlantı kurulurken STUN sunucusu kullanılması nedeniyle ağ seviyesinde IP ve bağlantı meta verileri görülebilir; ağ koşullarına göre doğrudan P2P bağlantı her ortamda mümkün olmayabilir.",
+      legal3: "<strong>Kullanıcı ve İçerik Sorumluluğu:</strong> Paylaşılan bağlantılar, dosyalar ve görüşme içeriklerinin hukuka uygunluğu, telif/veri hakları ve güvenliği tamamen kullanıcıların sorumluluğundadır; uygulama telifsiz veya yasa dışı paylaşım aracı olarak kullanılamaz.",
+      legal4: "<strong>Garanti ve Sorumluluk Sınırı:</strong> Yazılım \"olduğu gibi\" (as-is) sunulur; kesinti, veri kaybı, ağ uyuşmazlığı veya üçüncü taraf bağlantı/dosya risklerinden dolayı açık ya da zımni garanti verilmez.",
+      legalNoticeBox: "<strong>Yasal Bilgilendirme:</strong> Bu sayfa ve Ulak uygulaması bilgilendirme ve iletişim amaçlı sunulur. Kişisel verilerin korunması, iletişim gizliliği ve yürürlükteki mevzuata uyumdan kullanıcılar sorumludur; karşı taraftan alınan bağlantılar ve dosyalar açılmadan önce kullanıcı tarafından değerlendirilmelidir.",
+      footerText: "Ulak — Doğrudan P2P Görüntülü Görüşme ve Paylaşım"
+    },
+    en: {
+      pageTitle: "Ulak — P2P Video Call & Sharing",
+      langBtn: "Türkçe",
+      navLabel: "Main navigation",
+      navAbout: "What is Ulak?",
+      navHow: "How It Works?",
+      navFeatures: "Sharing Support",
+      navLegal: "Privacy & Legal Notices",
+      navOpen: "Open Ulak",
+      metaP2p: "Direct P2P Connection",
+      metaNoStorage: "No Content-Storing Server",
+      metaSingleFile: "Single-File Web App",
+      heroTitle: "Serverless, Direct Peer-to-Peer Video Calling and Sharing.",
+      heroLead: "Ulak is a communication web app built on WebRTC that transfers calls and shared items directly between browsers without storing them on an intermediary media server. Video, audio, screen share, links, and 32 KB chunked file transfers run from one screen.",
+      launchTitle: "Open Ulak App",
+      launchSub: "Go directly to Ulak.html and start a session",
+      secHowTitle: "Setup and Pairing Steps",
+      secHowSub: "Connecting with offer and answer codes",
+      secShareTitle: "Supported Sharing Types",
+      secShareSub: "Links, documents, images, audio, and video",
+      infoFile: "<strong>App File:</strong> The call interface opens via <code>Ulak.html</code>; if <code>ulak-logo.png</code> is not present in the same folder, the built-in vector mark is used automatically.",
+      infoNetwork: "<strong>Network Architecture:</strong> A STUN server (<code>stun:stun.l.google.com:19302</code>) is used during connection setup for peer discovery, while media and data run directly peer-to-peer.",
+      howTitle: "How It Works?",
+      howDesc: "In Ulak, the call and sharing channel is paired in four short steps.",
+      step1Title: "Start Media",
+      step1Body: "In <code>Ulak.html</code>, click Start Video or Audio Only and grant camera and microphone permissions.",
+      step2Title: "Create an Offer Code",
+      step2Body: "The caller clicks Create Offer, copies the generated code, and sends it to the other party.",
+      step3Title: "Generate an Answer Code",
+      step3Body: "The other party pastes the code into Incoming Code, clicks Generate Answer, and sends the answer back.",
+      step4Title: "Connect Answer and Share",
+      step4Body: "Once the first person pastes the answer and clicks Connect Answer, the call and <code>p2p-share</code> data channel open.",
+      featuresTitle: "Features and Sharing Support",
+      featuresDesc: "Control audio/video during a session and share items over the peer data channel.",
+      feat1Title: "Video, Audio, and Screen Sharing",
+      feat1Body: "Toggle camera and microphone independently, switch to screen sharing during a call, and return to camera anytime.",
+      feat2Title: "Link and File Transfer",
+      feat2Body: "Send <code>http://</code> or <code>https://</code> links and transfer files in 32 KB (32768-byte) chunks to the connected peer.",
+      feat3Title: "In-Feed Preview and Download",
+      feat3Body: "Received images, audio clips, and videos can be previewed or played in the feed, and every file includes a download link.",
+      feat4Title: "Launch Guide and One-Click Hangup",
+      feat4Body: "The onboarding guide appears on launch or can be reopened from the top bar; End Call cleans up media and connections.",
+      thArea: "Area",
+      thBehavior: "Behavior",
+      tdMedia: "Call Media",
+      tdMediaVal: "Local and remote video streams are shown in separate boxes",
+      tdSignal: "Signaling Codes",
+      tdSignalVal: "Supports offer generation, answer generation, applying answers, and clipboard copy",
+      tdChunk: "File Chunk Size",
+      tdChunkVal: "Transferred in 32 KB (<code>32768</code>-byte) slices with buffer drain checks",
+      tdLink: "Link Validation",
+      tdLinkVal: "Only links using <code>http:</code> or <code>https:</code> protocols are accepted",
+      legalTitle: "Privacy & Legal Notices",
+      legalDesc: "Review connection, data, and responsibility boundaries before using Ulak.",
+      legal1: "<strong>No Content Storage:</strong> Ulak does not use a central server to store shared files or call contents; media and data move directly peer-to-peer (P2P) between browsers.",
+      legal2: "<strong>Network and STUN Notice:</strong> Because a STUN server is used during connection setup, IP and connection metadata may be visible at the network level, and direct P2P may not succeed in every network environment.",
+      legal3: "<strong>User and Content Responsibility:</strong> Users are solely responsible for the lawfulness, copyright/data compliance, and safety of links, files, and messages they share; the app must not be used for infringement or unlawful activity.",
+      legal4: "<strong>Disclaimer of Warranty & Liability:</strong> The software is provided \"as-is\" without express or implied warranties regarding uptime, data loss, network compatibility, or third-party links and files.",
+      legalNoticeBox: "<strong>Legal Notice:</strong> This page and the Ulak application are provided for informational and communication purposes. Users are responsible for privacy compliance, confidentiality, and applicable laws, and should evaluate received links and files before opening them.",
+      footerText: "Ulak — Direct P2P Video Calling and Sharing"
+    }
+  };
+
+  let activeLang = "tr";
+  const langBtn = document.getElementById("langBtn");
+
+  function setHomeLanguage(lang) {
+    activeLang = lang;
+    const dict = translations[lang] || translations.tr;
+    document.documentElement.lang = lang;
+    document.title = dict.pageTitle;
+    langBtn.textContent = dict.langBtn;
+
+    document.querySelectorAll("[data-i18n]").forEach((el) => {
+      const key = el.getAttribute("data-i18n");
+      if (dict[key] !== undefined) {
+        el.textContent = dict[key];
+      }
+    });
+
+    document.querySelectorAll("[data-i18n-html]").forEach((el) => {
+      const key = el.getAttribute("data-i18n-html");
+      if (dict[key] !== undefined) {
+        el.innerHTML = dict[key];
+      }
+    });
+
+    document.querySelectorAll("[data-i18n-aria]").forEach((el) => {
+      const key = el.getAttribute("data-i18n-aria");
+      if (dict[key] !== undefined) {
+        el.setAttribute("aria-label", dict[key]);
+      }
+    });
+  }
+
+  langBtn.addEventListener("click", () => {
+    setHomeLanguage(activeLang === "tr" ? "en" : "tr");
+  });
+</script>
+
+</body>
+</html>
