@@ -26,19 +26,26 @@
       --font-ui: "Segoe UI", system-ui, -apple-system, Roboto, Helvetica, Arial, sans-serif;
       --font-code: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
       --shadow-card: 0 14px 36px rgba(0, 0, 0, 0.34);
+      --ease-press: cubic-bezier(0.25, 1, 0.5, 1);
     }
 
-    * {
+    *,
+    *::before,
+    *::after {
       box-sizing: border-box;
       -webkit-tap-highlight-color: transparent;
+    }
+
+    html {
+      overflow-x: clip;
     }
 
     body {
       margin: 0;
       padding: 0 0 calc(52px + env(safe-area-inset-bottom));
       font-family: var(--font-ui);
-      font-size: 15px;
-      line-height: 1.5;
+      font-size: 0.96rem;
+      line-height: 1.55;
       color: var(--ink);
       background:
         radial-gradient(ellipse at 14% 0%, rgba(95, 114, 255, 0.16), transparent 40%),
@@ -46,6 +53,26 @@
         var(--bg);
       min-height: 100vh;
       overflow-x: clip;
+    }
+
+    .i18n-swap,
+    .status-swap {
+      transition: opacity 140ms ease;
+    }
+
+    .is-swapping .i18n-swap,
+    .status-swap.is-swapping {
+      opacity: 0;
+    }
+
+    @keyframes shakeFeedback {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-5px); }
+      75% { transform: translateX(5px); }
+    }
+
+    .shake-error {
+      animation: shakeFeedback 260ms var(--ease-press);
     }
 
     .onboarding-backdrop {
@@ -60,7 +87,7 @@
       justify-content: center;
       padding: 16px;
       opacity: 1;
-      transition: opacity 220ms ease;
+      transition: opacity 200ms ease;
     }
 
     .onboarding-backdrop.is-hidden {
@@ -80,7 +107,7 @@
       flex-direction: column;
       overflow: hidden;
       transform: translateY(0) scale(1);
-      transition: transform 220ms ease;
+      transition: transform 200ms var(--ease-press);
     }
 
     .onboarding-backdrop.is-hidden .onboarding-modal {
@@ -117,9 +144,11 @@
 
     .onboarding-head h1 {
       margin: 0;
-      font-size: 1.22rem;
-      line-height: 1.25;
+      font-size: 1.24rem;
+      line-height: 1.2;
+      letter-spacing: -0.02em;
       overflow-wrap: break-word;
+      min-width: 0;
     }
 
     .onboarding-head p {
@@ -132,6 +161,8 @@
       padding: 18px 22px;
       overflow-y: auto;
       -webkit-overflow-scrolling: touch;
+      display: grid;
+      gap: 14px;
     }
 
     .guide-steps {
@@ -147,7 +178,7 @@
       grid-template-columns: 30px minmax(0, 1fr);
       gap: 12px;
       align-items: start;
-      padding: 11px 12px;
+      padding: 12px 14px;
       background: var(--surface-elevated);
       border: 1px solid var(--line);
       border-radius: var(--radius-md);
@@ -173,19 +204,17 @@
 
     .guide-step span {
       display: block;
-      font-size: 0.83rem;
+      font-size: 0.84rem;
       color: var(--muted);
       line-height: 1.45;
     }
 
     .onboarding-note {
-      margin: 12px 0 0;
-      font-size: 0.8rem;
+      margin: 0;
+      font-size: 0.82rem;
       color: var(--muted);
-      background: var(--surface-inset);
-      border: 1px solid var(--line);
-      border-radius: var(--radius-sm);
-      padding: 10px 12px;
+      padding-left: 12px;
+      border-left: 2px solid var(--accent-purple);
     }
 
     .onboarding-foot {
@@ -217,7 +246,7 @@
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
+      gap: 12px;
     }
 
     .call-brand {
@@ -252,13 +281,13 @@
     }
 
     .brand-text strong {
-      font-size: 1.04rem;
-      letter-spacing: -0.01em;
+      font-size: 1.05rem;
+      letter-spacing: -0.015em;
       overflow-wrap: break-word;
     }
 
     #callStatus {
-      font-size: 0.8rem;
+      font-size: 0.82rem;
       color: var(--muted);
       font-weight: 500;
       white-space: nowrap;
@@ -279,13 +308,13 @@
       margin: 18px auto 0;
       padding: 0 16px;
       display: grid;
-      gap: 16px;
+      gap: 18px;
     }
 
     .main-grid {
       display: grid;
       grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
-      gap: 16px;
+      gap: 18px;
       align-items: start;
     }
 
@@ -293,36 +322,38 @@
       background: var(--surface);
       border: 1px solid var(--line);
       border-radius: var(--radius-lg);
-      padding: 18px;
+      padding: 18px 20px;
       box-shadow: var(--shadow-card);
       min-width: 0;
     }
 
     .card-head {
       display: flex;
-      align-items: center;
+      align-items: baseline;
       justify-content: space-between;
       gap: 10px;
       margin-bottom: 14px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--line);
       flex-wrap: wrap;
     }
 
     .card h2 {
       margin: 0;
-      font-size: 1.02rem;
-      font-weight: 600;
-      letter-spacing: -0.01em;
+      font-size: 1.04rem;
+      font-weight: 700;
+      letter-spacing: -0.015em;
     }
 
     .card-sub {
       margin: 0;
-      font-size: 0.78rem;
+      font-size: 0.8rem;
       color: var(--muted);
     }
 
     .videos {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 14px;
     }
 
@@ -332,6 +363,7 @@
       border: 1px solid var(--line);
       border-radius: var(--radius-md);
       overflow: hidden;
+      min-width: 0;
     }
 
     video.stream-view {
@@ -340,6 +372,11 @@
       display: block;
       object-fit: cover;
       background: var(--surface-inset);
+      transition: transform 160ms var(--ease-press);
+    }
+
+    video.stream-view.is-mirrored {
+      transform: scaleX(-1);
     }
 
     .video-cap {
@@ -348,27 +385,27 @@
       bottom: 10px;
       padding: 4px 11px;
       border-radius: 999px;
-      font-size: 0.76rem;
+      font-size: 0.78rem;
       font-weight: 600;
-      color: #ffffff;
-      background: rgba(8, 10, 17, 0.78);
-      border: 1px solid rgba(255, 255, 255, 0.16);
+      color: var(--ink);
+      background: rgba(8, 10, 17, 0.82);
+      border: 1px solid var(--line);
       backdrop-filter: blur(6px);
     }
 
     button {
-      min-height: 42px;
-      padding: 9px 15px;
+      min-height: 40px;
+      padding: 8px 14px;
       border-radius: var(--radius-sm);
       border: 1px solid transparent;
       background: var(--accent-grad);
-      color: #ffffff;
+      color: var(--ink);
       font-family: var(--font-ui);
       font-size: 0.86rem;
       font-weight: 600;
       cursor: pointer;
       touch-action: manipulation;
-      transition: transform 130ms ease, opacity 140ms ease, background-color 140ms ease, border-color 140ms ease, box-shadow 140ms ease;
+      transition: transform 100ms ease-out, opacity 140ms ease, background-color 140ms ease, border-color 140ms ease, box-shadow 140ms ease;
     }
 
     button:hover:not(:disabled) {
@@ -378,7 +415,7 @@
     }
 
     button:active:not(:disabled) {
-      transform: translateY(0);
+      transform: scale(0.97);
       box-shadow: none;
     }
 
@@ -400,9 +437,14 @@
       box-shadow: none;
     }
 
+    button.is-copied {
+      border-color: var(--accent-pink);
+      color: var(--ink);
+    }
+
     button.warn {
       background: var(--danger);
-      color: #ffffff;
+      color: var(--ink);
     }
 
     button.warn:hover:not(:disabled) {
@@ -420,7 +462,11 @@
       font-size: 0.84rem;
       font-weight: 600;
       color: var(--ink);
-      margin: 10px 0 6px;
+      margin: 12px 0 6px;
+    }
+
+    label:first-of-type {
+      margin-top: 2px;
     }
 
     input[type="text"],
@@ -432,7 +478,7 @@
       border: 1px solid var(--line);
       border-radius: var(--radius-sm);
       font-family: var(--font-ui);
-      font-size: 16px;
+      font-size: 1rem;
       color: var(--ink);
       background: var(--surface-inset);
       margin-bottom: 10px;
@@ -454,7 +500,7 @@
     textarea {
       font-family: var(--font-code);
       font-size: 0.82rem;
-      min-height: 90px;
+      min-height: 92px;
       resize: vertical;
       line-height: 1.45;
     }
@@ -493,7 +539,7 @@
       border: 1px solid var(--line);
       background: var(--surface-elevated);
       border-radius: var(--radius-md);
-      padding: 12px;
+      padding: 12px 14px;
       overflow-wrap: break-word;
     }
 
@@ -526,19 +572,21 @@
       margin-top: 8px;
       font-weight: 600;
       font-size: 0.88rem;
-      color: #a9beff;
+      color: var(--accent-blue);
       text-decoration: none;
     }
 
     .download-link:hover {
+      color: var(--accent-pink);
       text-decoration: underline;
     }
 
     .err-msg {
-      color: #fb7185;
+      color: var(--danger);
       font-size: 0.84rem;
-      min-height: 1.1em;
+      min-height: 1.2em;
       margin-bottom: 4px;
+      font-weight: 500;
     }
 
     .logo-slot {
@@ -549,7 +597,7 @@
 
     @media (max-width: 860px) {
       .main-grid {
-        grid-template-columns: 1fr;
+        grid-template-columns: minmax(0, 1fr);
       }
     }
 
@@ -562,6 +610,10 @@
         flex-direction: column;
         align-items: stretch;
         gap: 10px;
+      }
+
+      #callStatus {
+        max-width: 100%;
       }
 
       .nav-actions {
@@ -592,7 +644,7 @@
       }
 
       .videos {
-        grid-template-columns: 1fr;
+        grid-template-columns: minmax(0, 1fr);
       }
 
       .btns {
@@ -638,11 +690,54 @@
       }
     }
 
+    @media (prefers-reduced-transparency: reduce) {
+      header,
+      .call-navbar,
+      .onboarding-backdrop,
+      .video-cap {
+        backdrop-filter: none;
+        -webkit-backdrop-filter: none;
+      }
+
+      .call-navbar {
+        background: var(--bg);
+      }
+
+      .onboarding-backdrop {
+        background: var(--surface-inset);
+      }
+
+      .video-cap {
+        background: var(--surface-inset);
+      }
+    }
+
+    @media (prefers-contrast: more) {
+      :root {
+        --bg: #000000;
+        --surface: #0b0d14;
+        --surface-elevated: #141824;
+        --ink: #ffffff;
+        --muted: #d4dce8;
+        --line: #6b7699;
+      }
+    }
+
     @media (prefers-reduced-motion: reduce) {
       button,
       .onboarding-backdrop,
-      .onboarding-modal {
-        transition: none;
+      .onboarding-modal,
+      .i18n-swap,
+      .status-swap,
+      .shake-error,
+      video.stream-view {
+        animation: none !important;
+        transition: none !important;
+      }
+
+      button:hover:not(:disabled),
+      button:active:not(:disabled) {
+        transform: none !important;
       }
     }
   </style>
@@ -674,8 +769,8 @@
           </svg>
         </div>
         <div>
-          <h1 id="onboardingTitle" data-i18n="onboardingTitle">Ulak'a Hoş Geldiniz</h1>
-          <p data-i18n="onboardingSubtitle">Sunucusuz, doğrudan (P2P) görüntülü görüşme ve dosya paylaşımı</p>
+          <h1 id="onboardingTitle" class="i18n-swap" data-i18n="onboardingTitle">Ulak'a Hoş Geldiniz</h1>
+          <p class="i18n-swap" data-i18n="onboardingSubtitle">Sunucusuz, doğrudan (P2P) görüntülü görüşme ve dosya paylaşımı</p>
         </div>
       </div>
 
@@ -684,40 +779,40 @@
           <li class="guide-step">
             <div class="step-num">1</div>
             <div>
-              <strong data-i18n="step1Title">Medyayı Başlatın</strong>
-              <span data-i18n="step1Body">Üst çubuktan Görüntülü Başlat veya Sadece Sesli butonuna basarak kamera/mikrofon izni verin.</span>
+              <strong class="i18n-swap" data-i18n="step1Title">Medyayı Başlatın</strong>
+              <span class="i18n-swap" data-i18n="step1Body">Üst çubuktan Görüntülü Başlat veya Sadece Sesli butonuna basarak kamera/mikrofon izni verin.</span>
             </div>
           </li>
           <li class="guide-step">
             <div class="step-num">2</div>
             <div>
-              <strong data-i18n="step2Title">Bağlantı Kodunu Oluşturun ve Gönderin</strong>
-              <span data-i18n="step2Body">Görüşmeyi başlatan kişi Teklif Kodu Oluştur der, kodu kopyalayıp karşı tarafa gönderir.</span>
+              <strong class="i18n-swap" data-i18n="step2Title">Bağlantı Kodunu Oluşturun ve Gönderin</strong>
+              <span class="i18n-swap" data-i18n="step2Body">Görüşmeyi başlatan kişi Teklif Kodu Oluştur der, kodu kopyalayıp karşı tarafa gönderir.</span>
             </div>
           </li>
           <li class="guide-step">
             <div class="step-num">3</div>
             <div>
-              <strong data-i18n="step3Title">Cevap Kodu ile Eşleşin</strong>
-              <span data-i18n="step3Body">Karşı taraf kodu Gelen Kod alanına yapıştırıp Cevap Kodu Üret der ve oluşan kodu geri gönderir.</span>
+              <strong class="i18n-swap" data-i18n="step3Title">Cevap Kodu ile Eşleşin</strong>
+              <span class="i18n-swap" data-i18n="step3Body">Karşı taraf kodu Gelen Kod alanına yapıştırıp Cevap Kodu Üret der ve oluşan kodu geri gönderir.</span>
             </div>
           </li>
           <li class="guide-step">
             <div class="step-num">4</div>
             <div>
-              <strong data-i18n="step4Title">Görüşün ve Paylaşın</strong>
-              <span data-i18n="step4Body">İlk kişi gelen cevabı yapıştırıp Cevabı Bağla dediğinde görüntü, ses, ekran, link ve dosya paylaşımı açılır.</span>
+              <strong class="i18n-swap" data-i18n="step4Title">Görüşün ve Paylaşın</strong>
+              <span class="i18n-swap" data-i18n="step4Body">İlk kişi gelen cevabı yapıştırıp Cevabı Bağla dediğinde görüntü, ses, ekran, link ve dosya paylaşımı açılır.</span>
             </div>
           </li>
         </ol>
-        <p class="onboarding-note" data-i18n="onboardingNote">
+        <p class="onboarding-note i18n-swap" data-i18n="onboardingNote">
           Gizlilik notu: Ulak içerik depolayan bir sunucu kullanmaz. Bağlantı kurma aşamasında STUN sunucusu kullanılır ve görüşme eşler arasında doğrudan (P2P) ilerler.
         </p>
       </div>
 
       <div class="onboarding-foot">
-        <span class="card-sub" data-i18n="onboardingFootNote">Bu ekran her açılışta gösterilir.</span>
-        <button id="closeOnboardingBtn" type="button" data-i18n="closeOnboardingBtn">Anladım, Ulak'ı Başlat</button>
+        <span class="card-sub i18n-swap" data-i18n="onboardingFootNote">Bu ekran her açılışta gösterilir.</span>
+        <button id="closeOnboardingBtn" type="button" class="i18n-swap" data-i18n="closeOnboardingBtn">Anladım, Ulak'ı Başlat</button>
       </div>
     </div>
   </div>
@@ -749,19 +844,19 @@
         </div>
         <div class="brand-text">
           <strong>Ulak</strong>
-          <span id="callStatus">Durum: Bekleniyor...</span>
+          <span id="callStatus" class="status-swap">Durum: Bekleniyor...</span>
         </div>
       </div>
 
       <div class="nav-actions">
         <button id="langToggleBtn" type="button" class="ghost">English</button>
-        <button id="openGuideBtn" type="button" class="ghost" data-i18n="openGuideBtn">Rehber </button>
-        <button id="startCamBtn" type="button" data-i18n="startCamBtn">Görüntülü Başlat </button>
-        <button id="startMicBtn" type="button" class="ghost" data-i18n="startMicBtn">Sadece Sesli </button>
+        <button id="openGuideBtn" type="button" class="ghost i18n-swap" data-i18n="openGuideBtn">Rehber</button>
+        <button id="startCamBtn" type="button" class="i18n-swap" data-i18n="startCamBtn">Görüntülü Başlat</button>
+        <button id="startMicBtn" type="button" class="ghost i18n-swap" data-i18n="startMicBtn">Sadece Sesli</button>
         <button id="toggleCamBtn" type="button" class="ghost" disabled>Kamerayı Kapat</button>
         <button id="toggleMicBtn" type="button" class="ghost" disabled>Mikrofonu Kapat</button>
         <button id="shareScreenBtn" type="button" class="ghost" disabled>Ekran Paylaş</button>
-        <button id="hangupBtn" type="button" class="warn" disabled data-i18n="hangupBtn">Aramayı Bitir </button>
+        <button id="hangupBtn" type="button" class="warn i18n-swap" disabled data-i18n="hangupBtn">Aramayı Bitir</button>
       </div>
     </div>
   </nav>
@@ -769,17 +864,17 @@
   <div class="container">
     <section class="card" aria-label="Görüntü ve Ekran Alanı">
       <div class="card-head">
-        <h2 data-i18n="videoSectionTitle">Görüşme Ekranı</h2>
-        <span class="card-sub" data-i18n="videoSectionSub">P2P WebRTC</span>
+        <h2 class="i18n-swap" data-i18n="videoSectionTitle">Görüşme Ekranı</h2>
+        <span class="card-sub i18n-swap" data-i18n="videoSectionSub">P2P WebRTC</span>
       </div>
       <div class="videos">
         <div class="video-box">
-          <video id="localVideo" class="stream-view" autoplay playsinline muted></video>
-          <div class="video-cap" data-i18n="localCap">Sen</div>
+          <video id="localVideo" class="stream-view is-mirrored" autoplay playsinline muted></video>
+          <div class="video-cap i18n-swap" data-i18n="localCap">Sen</div>
         </div>
         <div class="video-box">
           <video id="remoteVideo" class="stream-view" autoplay playsinline></video>
-          <div class="video-cap" data-i18n="remoteCap">Karşı Taraf</div>
+          <div class="video-cap i18n-swap" data-i18n="remoteCap">Karşı Taraf</div>
         </div>
       </div>
     </section>
@@ -787,39 +882,39 @@
     <div class="main-grid">
       <section class="card" aria-label="Bağlantı Kurma">
         <div class="card-head">
-          <h2 data-i18n="signalTitle">Bağlantı Kodu</h2>
-          <span class="card-sub" data-i18n="signalSub">Her görüşmede eşleştirilir</span>
+          <h2 class="i18n-swap" data-i18n="signalTitle">Bağlantı Kodu</h2>
+          <span class="card-sub i18n-swap" data-i18n="signalSub">Her görüşmede eşleştirilir</span>
         </div>
         <div class="btns">
-          <button id="makeOfferBtn" type="button" disabled data-i18n="makeOfferBtn">Teklif Kodu Oluştur</button>
-          <button id="makeAnswerBtn" type="button" class="ghost" disabled data-i18n="makeAnswerBtn">Cevap Kodu Üret</button>
-          <button id="applyAnswerBtn" type="button" class="ghost" disabled data-i18n="applyAnswerBtn">Cevabı Bağla</button>
-          <button id="copyOfferBtn" type="button" class="ghost" data-i18n="copyOfferBtn">Kodu Kopyala</button>
+          <button id="makeOfferBtn" type="button" class="i18n-swap" disabled data-i18n="makeOfferBtn">Teklif Kodu Oluştur</button>
+          <button id="makeAnswerBtn" type="button" class="ghost i18n-swap" disabled data-i18n="makeAnswerBtn">Cevap Kodu Üret</button>
+          <button id="applyAnswerBtn" type="button" class="ghost i18n-swap" disabled data-i18n="applyAnswerBtn">Cevabı Bağla</button>
+          <button id="copyOfferBtn" type="button" class="ghost i18n-swap" data-i18n="copyOfferBtn">Kodu Kopyala</button>
         </div>
 
-        <label for="outSdp" data-i18n="outSdpLabel">Oluşan Kod</label>
+        <label for="outSdp" class="i18n-swap" data-i18n="outSdpLabel">Oluşan Kod</label>
         <textarea id="outSdp" readonly placeholder="Oluşan kodu kopyalayıp karşı tarafa gönder..."></textarea>
 
-        <label for="inSdp" data-i18n="inSdpLabel">Gelen Kod</label>
+        <label for="inSdp" class="i18n-swap" data-i18n="inSdpLabel">Gelen Kod</label>
         <textarea id="inSdp" placeholder="Karşı taraftan gelen kodu buraya yapıştır..."></textarea>
       </section>
 
       <section class="card" aria-label="Link, Belge ve Medya Paylaşımı">
         <div class="card-head">
-          <h2 data-i18n="shareTitle">Link, Belge ve Medya Paylaşımı</h2>
-          <span class="card-sub" data-i18n="shareSub">32 KB parçalı aktarım</span>
+          <h2 class="i18n-swap" data-i18n="shareTitle">Link, Belge ve Medya Paylaşımı</h2>
+          <span class="card-sub i18n-swap" data-i18n="shareSub">32 KB parçalı aktarım</span>
         </div>
 
-        <label for="linkInput" data-i18n="linkLabel">Link Ekle</label>
+        <label for="linkInput" class="i18n-swap" data-i18n="linkLabel">Link Ekle</label>
         <div class="inline-row">
           <input id="linkInput" type="url" placeholder="https://ornek.com" aria-describedby="shareErr" disabled />
-          <button id="sendLinkBtn" type="button" disabled data-i18n="sendLinkBtn">Link Ekle </button>
+          <button id="sendLinkBtn" type="button" class="i18n-swap" disabled data-i18n="sendLinkBtn">Link Ekle</button>
         </div>
 
-        <label for="fileInput" data-i18n="fileLabel">Belge / Fotoğraf / Ses / Video Yükle</label>
+        <label for="fileInput" class="i18n-swap" data-i18n="fileLabel">Belge / Fotoğraf / Ses / Video Yükle</label>
         <div class="inline-row">
           <input id="fileInput" type="file" aria-describedby="shareErr" disabled />
-          <button id="sendFileBtn" type="button" class="ghost" disabled data-i18n="sendFileBtn">Gönder </button>
+          <button id="sendFileBtn" type="button" class="ghost i18n-swap" disabled data-i18n="sendFileBtn">Gönder</button>
         </div>
         <div id="shareErr" class="err-msg" role="alert"></div>
 
@@ -845,17 +940,17 @@
         step4Body: "İlk kişi gelen cevabı yapıştırıp Cevabı Bağla dediğinde görüntü, ses, ekran, link ve dosya paylaşımı açılır.",
         onboardingNote: "Gizlilik notu: Ulak içerik depolayan bir sunucu kullanmaz. Bağlantı kurma aşamasında STUN sunucusu kullanılır ve görüşme eşler arasında doğrudan (P2P) ilerler.",
         onboardingFootNote: "Bu ekran her açılışta gösterilir.",
-        closeOnboardingBtn: "Anladım, Ulak'ı Başlat ",
-        openGuideBtn: "Rehber ",
-        startCamBtn: "Görüntülü Başlat ",
-        startMicBtn: "Sadece Sesli ",
+        closeOnboardingBtn: "Anladım, Ulak'ı Başlat",
+        openGuideBtn: "Rehber",
+        startCamBtn: "Görüntülü Başlat",
+        startMicBtn: "Sadece Sesli",
         camOff: "Kamerayı Kapat",
         camOn: "Kamerayı Aç",
         micOff: "Mikrofonu Kapat",
         micOn: "Mikrofonu Aç",
         shareScreen: "Ekran Paylaş",
         stopShareScreen: "Paylaşımı Durdur",
-        hangupBtn: "Aramayı Bitir ",
+        hangupBtn: "Aramayı Bitir",
         videoSectionTitle: "Görüşme Ekranı",
         videoSectionSub: "P2P WebRTC",
         localCap: "Sen",
@@ -865,7 +960,8 @@
         makeOfferBtn: "Teklif Kodu Oluştur",
         makeAnswerBtn: "Cevap Kodu Üret",
         applyAnswerBtn: "Cevabı Bağla",
-        copyOfferBtn: "Kodu Kopyala ",
+        copyOfferBtn: "Kodu Kopyala",
+        copiedBtn: "Kopyalandı",
         outSdpLabel: "Oluşan Kod",
         outSdpPlaceholder: "Oluşan kodu kopyalayıp karşı tarafa gönder...",
         inSdpLabel: "Gelen Kod",
@@ -874,9 +970,9 @@
         shareSub: "32 KB parçalı aktarım",
         linkLabel: "Link Ekle",
         linkPlaceholder: "https://ornek.com",
-        sendLinkBtn: "Link Ekle ",
+        sendLinkBtn: "Link Ekle",
         fileLabel: "Belge / Fotoğraf / Ses / Video Yükle",
-        sendFileBtn: "Gönder ",
+        sendFileBtn: "Gönder",
         statusPrefix: "Durum: ",
         statusWaiting: "Bekleniyor...",
         statusChannelOpen: "Bağlantı ve paylaşım kanalı açık.",
@@ -917,10 +1013,10 @@
         step4Body: "Once the first person pastes the answer and clicks Connect Answer, video, audio, screen, link, and file sharing unlock.",
         onboardingNote: "Privacy note: Ulak does not use a server that stores content. A STUN server is used during connection setup and calls run directly peer-to-peer (P2P).",
         onboardingFootNote: "This screen is shown on every launch.",
-        closeOnboardingBtn: "Got It, Start Ulak ",
-        openGuideBtn: "Guide ",
-        startCamBtn: "Start Video ",
-        startMicBtn: "Audio Only ",
+        closeOnboardingBtn: "Got It, Start Ulak",
+        openGuideBtn: "Guide",
+        startCamBtn: "Start Video",
+        startMicBtn: "Audio Only",
         camOff: "Turn Off Camera",
         camOn: "Turn On Camera",
         micOff: "Mute Mic",
@@ -938,6 +1034,7 @@
         makeAnswerBtn: "Generate Answer",
         applyAnswerBtn: "Connect Answer",
         copyOfferBtn: "Copy Code",
+        copiedBtn: "Copied",
         outSdpLabel: "Generated Code",
         outSdpPlaceholder: "Copy the generated code and send it to the other side...",
         inSdpLabel: "Incoming Code",
@@ -979,9 +1076,24 @@
     let currentLang = "tr";
     let statusKey = "statusWaiting";
     let statusDetail = "";
+    let copyResetTimer = null;
 
     function t(key) {
       return i18n[currentLang]?.[key] ?? i18n.tr[key] ?? key;
+    }
+
+    function prefersReducedMotion() {
+      return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    }
+
+    function triggerShake(targetEl) {
+      if (!targetEl || prefersReducedMotion()) return;
+      targetEl.classList.remove("shake-error");
+      void targetEl.offsetWidth;
+      targetEl.classList.add("shake-error");
+      window.setTimeout(() => {
+        targetEl.classList.remove("shake-error");
+      }, 280);
     }
 
     const onboardingBackdrop = document.getElementById("onboardingBackdrop");
@@ -1044,14 +1156,27 @@
       shareFeed: document.getElementById("shareFeed")
     };
 
-    function refreshStatusText() {
+    function syncLocalMirror() {
+      const shouldMirror = Boolean(cameraTrack && !screenTrack);
+      el.localVideo.classList.toggle("is-mirrored", shouldMirror);
+    }
+
+    function writeStatusText() {
       el.status.textContent = t("statusPrefix") + t(statusKey) + statusDetail;
     }
 
     function setStatusKey(key, detail = "") {
       statusKey = key;
       statusDetail = detail;
-      refreshStatusText();
+      if (prefersReducedMotion()) {
+        writeStatusText();
+        return;
+      }
+      el.status.classList.add("is-swapping");
+      window.setTimeout(() => {
+        writeStatusText();
+        el.status.classList.remove("is-swapping");
+      }, 90);
     }
 
     function refreshDynamicLabels() {
@@ -1059,9 +1184,12 @@
       const micTrack = localStream?.getAudioTracks()[0];
       el.toggleMicBtn.textContent = micTrack && !micTrack.enabled ? t("micOn") : t("micOff");
       el.shareScreenBtn.textContent = screenTrack ? t("stopShareScreen") : t("shareScreen");
+      if (!el.copyOfferBtn.classList.contains("is-copied")) {
+        el.copyOfferBtn.textContent = t("copyOfferBtn");
+      }
     }
 
-    function applyLanguage(lang) {
+    function applyLanguageContent(lang) {
       currentLang = lang;
       document.documentElement.lang = lang;
       document.title = t("pageTitle");
@@ -1069,6 +1197,7 @@
 
       document.querySelectorAll("[data-i18n]").forEach((node) => {
         const key = node.getAttribute("data-i18n");
+        if (node === el.copyOfferBtn && node.classList.contains("is-copied")) return;
         node.textContent = t(key);
       });
 
@@ -1076,11 +1205,23 @@
       el.inSdp.placeholder = t("inSdpPlaceholder");
       el.linkInput.placeholder = t("linkPlaceholder");
       refreshDynamicLabels();
-      refreshStatusText();
+      writeStatusText();
+    }
+
+    function switchLanguage(lang) {
+      if (prefersReducedMotion()) {
+        applyLanguageContent(lang);
+        return;
+      }
+      document.body.classList.add("is-swapping");
+      window.setTimeout(() => {
+        applyLanguageContent(lang);
+        document.body.classList.remove("is-swapping");
+      }, 110);
     }
 
     langToggleBtn.addEventListener("click", () => {
-      applyLanguage(currentLang === "tr" ? "en" : "tr");
+      switchLanguage(currentLang === "tr" ? "en" : "tr");
     });
 
     function setShareEnabled(enabled) {
@@ -1159,6 +1300,7 @@
         });
         cameraTrack = localStream.getVideoTracks()[0] || null;
         el.localVideo.srcObject = localStream;
+        syncLocalMirror();
         createPeer();
 
         el.toggleCamBtn.disabled = !cameraTrack;
@@ -1173,6 +1315,7 @@
         setStatusKey(withVideo ? "statusCamReady" : "statusMicReady");
       } catch (err) {
         setStatusKey("statusMediaErr", err.message);
+        triggerShake(el.startCamBtn);
       }
     }
 
@@ -1182,6 +1325,7 @@
     el.toggleCamBtn.onclick = () => {
       if (!cameraTrack || screenTrack) return;
       cameraTrack.enabled = !cameraTrack.enabled;
+      syncLocalMirror();
       refreshDynamicLabels();
     };
 
@@ -1205,6 +1349,7 @@
             if (cameraTrack) localStream.addTrack(cameraTrack);
             el.localVideo.srcObject = localStream;
           }
+          syncLocalMirror();
           el.toggleCamBtn.disabled = !cameraTrack;
           refreshDynamicLabels();
           setStatusKey("statusScreenStopped");
@@ -1220,6 +1365,7 @@
           pc.addTrack(screenTrack, displayStream);
         }
         el.localVideo.srcObject = displayStream;
+        syncLocalMirror();
         el.toggleCamBtn.disabled = true;
         refreshDynamicLabels();
         setStatusKey("statusScreenSharing");
@@ -1229,6 +1375,7 @@
         };
       } catch (err) {
         setStatusKey("statusScreenErr", err.message);
+        triggerShake(el.shareScreenBtn);
       }
     };
 
@@ -1253,6 +1400,7 @@
         setStatusKey("statusAnswerCreated");
       } catch (err) {
         setStatusKey("statusInvalidOffer", err.message);
+        triggerShake(el.inSdp);
       }
     };
 
@@ -1263,17 +1411,30 @@
         setStatusKey("statusAnswerApplied");
       } catch (err) {
         setStatusKey("statusInvalidAnswer", err.message);
+        triggerShake(el.inSdp);
       }
     };
+
+    function markCopiedFeedback() {
+      window.clearTimeout(copyResetTimer);
+      el.copyOfferBtn.classList.add("is-copied");
+      el.copyOfferBtn.textContent = t("copiedBtn");
+      copyResetTimer = window.setTimeout(() => {
+        el.copyOfferBtn.classList.remove("is-copied");
+        el.copyOfferBtn.textContent = t("copyOfferBtn");
+      }, 1500);
+    }
 
     el.copyOfferBtn.onclick = async () => {
       if (!el.outSdp.value) return;
       try {
         await navigator.clipboard.writeText(el.outSdp.value);
         setStatusKey("statusCopied");
+        markCopiedFeedback();
       } catch {
         el.outSdp.select();
         setStatusKey("statusSelectedCopy");
+        markCopiedFeedback();
       }
     };
 
@@ -1349,10 +1510,13 @@
       const val = el.linkInput.value.trim();
       if (!isSafeHttpUrl(val)) {
         el.shareErr.textContent = t("errInvalidUrl");
+        triggerShake(el.linkInput);
+        triggerShake(el.shareErr);
         return;
       }
       if (!dataChannel || dataChannel.readyState !== "open") {
         el.shareErr.textContent = t("errChannelNotOpen");
+        triggerShake(el.shareErr);
         return;
       }
       dataChannel.send(JSON.stringify({ kind: "link", url: val }));
@@ -1399,10 +1563,13 @@
       const file = el.fileInput.files[0];
       if (!file) {
         el.shareErr.textContent = t("errNoFile");
+        triggerShake(el.fileInput);
+        triggerShake(el.shareErr);
         return;
       }
       if (!dataChannel || dataChannel.readyState !== "open") {
         el.shareErr.textContent = t("errChannelNotOpen");
+        triggerShake(el.shareErr);
         return;
       }
 
@@ -1436,6 +1603,7 @@
       if (localStream) { localStream.getTracks().forEach(t => t.stop()); localStream = null; }
       cameraTrack = null;
       incomingTransfer = null;
+      syncLocalMirror();
 
       el.localVideo.srcObject = null;
       el.remoteVideo.srcObject = null;
@@ -1454,7 +1622,8 @@
       setStatusKey("statusHangup");
     };
 
-    applyLanguage("tr");
+    applyLanguageContent("tr");
   </script>
 </body>
 </html>
+```[cite: 8]
